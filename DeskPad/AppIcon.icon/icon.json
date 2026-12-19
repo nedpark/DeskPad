@@ -12,7 +12,8 @@
             { "value" : "front-light.svg" },
             { "appearance" : "dark", "value" : "front-dark.svg" }
           ],
-          "name" : "Sunset window"
+          "name" : "Sunset window",
+          "position" : { "scale" : 1, "translation-in-points" : [-0.5, 29] }
         }
       ],
       "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
@@ -27,7 +28,8 @@
             { "value" : "rear-light.svg" },
             { "appearance" : "dark", "value" : "rear-dark.svg" }
           ],
-          "name" : "Rear window"
+          "name" : "Rear window",
+          "position" : { "scale" : 1, "translation-in-points" : [-0.5, 29] }
         }
       ],
       "shadow" : { "kind" : "neutral", "opacity" : 0.35 },
