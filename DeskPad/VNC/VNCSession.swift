@@ -11,7 +11,7 @@ import os
 // Counts and protocol sizes only: never log key values, pointer positions,
 // credentials, clipboard contents, host names, or server-provided text.
 nonisolated enum VNCControlDiagnostics {
-    static let logger = Logger(subsystem: "com.africastart.DeskPad", category: "ControlDiagnostics")
+    static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.shayonpal.yonder", category: "ControlDiagnostics")
     static func stateTag(_ state: VNCConnectionState) -> String {
         switch state {
         case .disconnected: "disconnected"

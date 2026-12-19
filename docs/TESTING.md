@@ -36,5 +36,3 @@ xcrun simctl launch <IPAD_SIMULATOR_UDID> com.shayonpal.yonder.dev
 ```
 
 This deployment override applies only to the simulator build. Keep the project's original deployment setting for the final device build. Ad-hoc simulator signing does not produce a signed device distribution package.
-
-See [live QA on 2026-10-20](LIVE-QA-2026-10-20.md) for actual Mac acceptance results and remaining checks.

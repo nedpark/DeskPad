@@ -33,7 +33,7 @@ Yonder Remote does not provide TLS or transport encryption for ordinary RFB sess
 
 Clipboard support is limited to classic RFB Latin-1 text; extended Unicode clipboard encoding is not negotiated. Keyboard text is subject to RFB keysym and server limitations. Available pointer and gesture behavior depends on the device and input source.
 
-The Apple-specific high-performance media code in `DeskPad/HighPerformance/` is experimental and not a release-ready or generally supported feature. Visible playback, synchronized audio/video, reliable teardown, and display restoration have not been verified. See [the experiment status](docs/HP-EXPERIMENT-STATUS.md); do not rely on this path for normal connections.
+The Apple-specific high-performance media code in `DeskPad/HighPerformance/` is experimental and not a release-ready or generally supported feature. Visible playback, synchronized audio/video, reliable teardown, and display restoration have not been verified. Do not rely on this path for normal connections.
 
 ## Requirements
 
@@ -55,7 +55,6 @@ For test and build commands, simulator caveats, and standalone protocol harnesse
 
 - `DeskPad/App/`: app entry point
 - `DeskPad/Connections/`: saved connection metadata, legacy migration, and Keychain credentials
-- `DeskPad/Models/`: app data models
 - `DeskPad/UI/`: connection list/editor, session UI, remote display, pointer, and keyboard input
 - `DeskPad/VNC/`: RFB session and input queue, framebuffer decoding, cursor support, and protocol handling
 - `DeskPad/HighPerformance/`: experimental Apple-specific media authentication, transport, decoding, and playback
