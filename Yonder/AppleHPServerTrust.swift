@@ -9,34 +9,9 @@ protocol AppleHPServerPinStore: Sendable {
 }
 
 struct AppleHPServerKeychain: AppleHPServerPinStore {
-    private let service = "com.shayonpal.yonder.hp-server-pins"
-    private func query(_ account: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: service, kSecAttrAccount as String: account]
-    }
-    func read(account: String) throws -> Data? {
-        var q = query(account)
-        q[kSecReturnData as String] = true
-        q[kSecMatchLimit as String] = kSecMatchLimitOne
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(q as CFDictionary, &result)
-        if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess, let data = result as? Data else {
-            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
-        }
-        return data
-    }
-    func insert(_ pin: Data, account: String) throws -> Bool {
-        var q = query(account)
-        q[kSecValueData as String] = pin
-        q[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        let status = SecItemAdd(q as CFDictionary, nil)
-        if status == errSecDuplicateItem { return false }
-        guard status == errSecSuccess else {
-            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
-        }
-        return true
-    }
+    private let items = RenamedKeychainService(RenamedKeychainService.serverPins)
+    func read(account: String) throws -> Data? { try items.read(account: account) }
+    func insert(_ pin: Data, account: String) throws -> Bool { try items.add(pin, account: account) }
 }
 
 /// Trust-on-first-use requires an explicit UI decision. It is not independent

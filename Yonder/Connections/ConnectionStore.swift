@@ -256,59 +256,141 @@ final class ConnectionStore {
     }
 }
 
+
 struct CredentialKeychain: CredentialStorage {
-    private let service = "com.shayonpal.yonder.credentials"
+    private let items: RenamedKeychainService
+
+    init(storage: any KeychainItemStorage = SystemKeychainItems()) {
+        items = RenamedKeychainService(RenamedKeychainService.credentials, storage: storage)
+    }
 
     func password(for id: UUID) throws -> String? {
-        var query = baseQuery(for: id)
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess, let data = result as? Data,
-              let password = String(data: data, encoding: .utf8) else {
-            throw keychainError(status)
+        guard let data = try items.read(account: id.uuidString) else { return nil }
+        guard let password = String(data: data, encoding: .utf8) else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(errSecDecode),
+                          userInfo: [NSLocalizedDescriptionKey: "Keychain error (\(errSecDecode))"])
         }
         return password
     }
 
     func set(_ password: String, for id: UUID) throws {
-        let data = Data(password.utf8)
-        let query = baseQuery(for: id)
-        let attributes = [kSecValueData as String: data]
-        let updateStatus = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-        if updateStatus == errSecSuccess { return }
-        guard updateStatus == errSecItemNotFound else { throw keychainError(updateStatus) }
-
-        var insertion = query
-        insertion[kSecValueData as String] = data
-        insertion[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        let status = SecItemAdd(insertion as CFDictionary, nil)
-        guard status == errSecSuccess else { throw keychainError(status) }
+        try items.set(Data(password.utf8), account: id.uuidString)
     }
 
     func remove(for id: UUID) throws {
-        let status = SecItemDelete(baseQuery(for: id) as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw keychainError(status)
+        try items.remove(account: id.uuidString)
+    }
+}
+
+/// Generic-password Keychain operations for one service and account.
+protocol KeychainItemStorage: Sendable {
+    func read(service: String, account: String) throws -> Data?
+    /// Returns false when the item already exists.
+    func add(_ data: Data, service: String, account: String) throws -> Bool
+    /// Returns false when there is no item to update.
+    func update(_ data: Data, service: String, account: String) throws -> Bool
+    func delete(service: String, account: String) throws
+}
+
+struct SystemKeychainItems: KeychainItemStorage {
+    func read(service: String, account: String) throws -> Data? {
+        var query = Self.query(service: service, account: account)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess, let data = result as? Data else { throw Self.error(status) }
+        return data
+    }
+
+    func add(_ data: Data, service: String, account: String) throws -> Bool {
+        var query = Self.query(service: service, account: account)
+        query[kSecValueData as String] = data
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        let status = SecItemAdd(query as CFDictionary, nil)
+        if status == errSecDuplicateItem { return false }
+        guard status == errSecSuccess else { throw Self.error(status) }
+        return true
+    }
+
+    func update(_ data: Data, service: String, account: String) throws -> Bool {
+        let attributes = [kSecValueData as String: data]
+        let status = SecItemUpdate(Self.query(service: service, account: account) as CFDictionary, attributes as CFDictionary)
+        if status == errSecItemNotFound { return false }
+        guard status == errSecSuccess else { throw Self.error(status) }
+        return true
+    }
+
+    func delete(service: String, account: String) throws {
+        let status = SecItemDelete(Self.query(service: service, account: account) as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw Self.error(status) }
+    }
+
+    private static func query(service: String, account: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: account]
+    }
+
+    private static func error(_ status: OSStatus) -> NSError {
+        NSError(domain: NSOSStatusErrorDomain, code: Int(status),
+                userInfo: [NSLocalizedDescriptionKey: "Keychain error (\(status))"])
+    }
+}
+
+/// Keychain items for a service that builds before this one saved under other
+/// names. An item found only under an earlier name moves to the current name the
+/// first time it is read, so renaming the service never loses saved data.
+struct RenamedKeychainService: Sendable {
+    /// Saved passwords. Builds before 2026-12-19 used the first earlier name.
+    static let credentials = (current: "com.shayonpal.yonder.credentials",
+                              previous: ["com.africastart.DeskPad.credentials"])
+    /// High Performance server key pins. Builds before 2026-12-19 used the first earlier name.
+    static let serverPins = (current: "com.shayonpal.yonder.hp-server-pins",
+                             previous: ["com.africastart.DeskPad.hp-server-pins"])
+
+    let current: String
+    let previous: [String]
+    let storage: any KeychainItemStorage
+
+    init(_ names: (current: String, previous: [String]), storage: any KeychainItemStorage = SystemKeychainItems()) {
+        current = names.current
+        previous = names.previous
+        self.storage = storage
+    }
+
+    func read(account: String) throws -> Data? {
+        if let data = try storage.read(service: current, account: account) { return data }
+        for name in previous {
+            guard let data = try storage.read(service: name, account: account) else { continue }
+            // Add before deleting, so an interrupted move leaves a copy rather than none.
+            let added = try storage.add(data, service: current, account: account)
+            try storage.delete(service: name, account: account)
+            return added ? data : try storage.read(service: current, account: account)
+        }
+        return nil
+    }
+
+    /// Returns false when the item already exists under any name.
+    func add(_ data: Data, account: String) throws -> Bool {
+        guard try read(account: account) == nil else { return false }
+        return try storage.add(data, service: current, account: account)
+    }
+
+    func set(_ data: Data, account: String) throws {
+        if try storage.update(data, service: current, account: account) { return }
+        if try storage.add(data, service: current, account: account) { return }
+        // Another writer added the item between the two calls.
+        guard try storage.update(data, service: current, account: account) else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(errSecItemNotFound),
+                          userInfo: [NSLocalizedDescriptionKey: "Keychain error (\(errSecItemNotFound))"])
         }
     }
 
-    private func baseQuery(for id: UUID) -> [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: id.uuidString
-        ]
-    }
-
-    private func keychainError(_ status: OSStatus) -> NSError {
-        NSError(
-            domain: NSOSStatusErrorDomain,
-            code: Int(status),
-            userInfo: [NSLocalizedDescriptionKey: "Keychain error (\(status))"]
-        )
+    /// Removes the item under every name, so an old copy can't come back.
+    func remove(account: String) throws {
+        try storage.delete(service: current, account: account)
+        for name in previous { try storage.delete(service: name, account: account) }
     }
 }

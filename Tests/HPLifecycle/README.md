@@ -77,7 +77,7 @@ from password deletion. Password presence is not consent to trust an unseen key.
 ## Server pin helper
 
 ```sh
-swiftc -swift-version 6 Yonder/AppleHPServerTrust.swift Tests/HPLifecycle/TrustHarness.swift -o /tmp/yonder-hp-trust-test
+swiftc -swift-version 6 Yonder/AppleHPServerTrust.swift Yonder/Connections/ConnectionStore.swift Tests/HPLifecycle/TrustHarness.swift -o /tmp/yonder-hp-trust-test
 /tmp/yonder-hp-trust-test
 ```
 
