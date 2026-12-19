@@ -1,13 +1,6 @@
 > [!NOTE]
-> **This is Shayon Pal's working fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad).**
-> I use Yonder Remote on iPad to reach my Macs over Tailscale, as a free, open-source replacement for a paid remote-desktop app.
->
-> - `main` here is upstream DeskPad plus my fork-only files (`CHANGELOG.md`, this note, the sponsor link) and fork-only changes such as my own signing team and bundle IDs.
-> - The app is now called Yonder Remote, which is also its name on TestFlight and later the App Store, because DeskPad was already taken there. On the home screen it shows as Yonder. This repo and the Xcode project still say DeskPad for now.
-> - Features that are useful to everyone go back upstream as pull requests. Each one is built on a branch cut from `upstream/main`, so none of the fork's working files reach the original project.
-> - Upstream changes are merged into `main` here regularly.
->
-> For the app itself, everything below is the upstream README under the app's new name, minus its link to a translated copy.
+> **This is a fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad).**
+> Yonder Remote in meant to be a free and open-source remote desktop app. Today, it is just a iOS app that is meant to connect to macOS devices via local and TailScale networks. Connecting via public IPs is possible, but not recommended.
 
 # Yonder Remote
 
@@ -44,7 +37,7 @@ The Apple-specific high-performance media code in `DeskPad/HighPerformance/` is 
 ## Requirements
 
 - Xcode 27.3 or later
-- iOS/iPadOS 27.3 or later (the current Xcode project deployment target)
+- iOS/iPadOS 27.3 or later
 - iPhone or iPad
 
 ## Getting started
