@@ -3,7 +3,7 @@
 > I use Yonder Remote on iPad to reach my Macs over Tailscale, as a free, open-source replacement for a paid remote-desktop app.
 >
 > - `main` here is upstream DeskPad plus my fork-only files (`CHANGELOG.md`, this note, the sponsor link) and fork-only changes such as my own signing team and bundle IDs.
-> - The app is now called Yonder Remote, which is also its name on TestFlight and later the App Store, because DeskPad was already taken there. This repo, the Xcode project and the name on the home screen still say DeskPad for now.
+> - The app is now called Yonder Remote, which is also its name on TestFlight and later the App Store, because DeskPad was already taken there. On the home screen it shows as Yonder. This repo and the Xcode project still say DeskPad for now.
 > - Features that are useful to everyone go back upstream as pull requests. Each one is built on a branch cut from `upstream/main`, so none of the fork's working files reach the original project.
 > - Upstream changes are merged into `main` here regularly.
 >

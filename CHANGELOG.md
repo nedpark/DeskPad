@@ -4,6 +4,7 @@ Changes in Yonder Remote, Shayon's fork of DeskPad. Upstream changes merged in a
 
 ## 2026-12-19
 
+- The app shows as Yonder on the home screen. Its full name, Yonder Remote, stays on TestFlight and the App Store (fork only)
 - The README and docs now call the app Yonder Remote, its name on TestFlight and App Store Connect, since DeskPad was taken there. The repo keeps its name and URL for now. `docs/TESTING.md` launches the simulator build under the fork's Debug bundle ID, `com.shayonpal.yonder.dev`
 - The app is now signed with my own Apple developer team, ready for TestFlight. It's listed in App Store Connect as Yonder Remote, with bundle ID `com.shayonpal.yonder` (`.dev` for local builds, `.tests` for the tests). Saved connections don't carry over from a copy installed under an older bundle ID. Builds also tell App Store Connect the app uses only exempt encryption, so TestFlight skips the compliance question (fork only)
 - The QA notes in `docs/` cite upstream pull requests by number instead of linking to them
