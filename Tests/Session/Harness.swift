@@ -103,14 +103,10 @@ import Foundation
                 if case .failed = model.state { return true }; return false
             }
             precondition(model.framebuffer.isEmpty)
-        } else if ["remote-close", "remote-reset", "remote-payload-close"].contains(mode) {
-            if mode == "remote-payload-close" {
-                try await waitUntil("partial first frame") { model.state == .initializing && model.screenWidth == 1 }
-            } else {
-                try await waitUntil("frame before server closes") { model.state == .connected }
-            }
+        } else if mode == "remote-payload-close" {
+            try await waitUntil("partial first frame") { model.state == .initializing && model.screenWidth == 1 }
             try signalServer()
-            try await waitUntil("remote termination", allowFailure: true) { model.state == .ended }
+            try await waitUntil("remote termination before first frame", allowFailure: true) { model.state == .ended }
             precondition(model.state.title == "The connection to the Mac ended")
             precondition(model.framebuffer.isEmpty && model.screenWidth == 0 && model.screenHeight == 0)
             precondition(model.receivedClipboard == nil && model.clipboardError == nil)
@@ -121,6 +117,19 @@ import Foundation
             precondition(model.errorDetails == nil)
             try await waitUntil("retry frame") { model.state == .connected }
             precondition(model.framebuffer == Data([255, 0, 0, 255]))
+            model.sendKey(keysym: 66, pressed: true)
+            try await waitUntil("fresh input after retry") { model.receivedClipboard == "retry-ok" }
+        } else if mode == "remote-close" || mode == "remote-reset" {
+            try await waitUntil("frame before server closes") { model.state == .connected }
+            try signalServer()
+            // An established session that loses the server reconnects on its own.
+            try await waitUntil("automatic reconnect after remote termination", seconds: 6) { model.state == .reconnecting(1) }
+            // Input sent while reconnecting is dropped; the server asserts the
+            // first key on the replacement connection is B, not the stale A.
+            model.sendKey(keysym: 65, pressed: true)
+            model.sendPointer(x: 0, y: 0, buttonMask: 1)
+            try await waitUntil("retry frame", seconds: 6) { model.state == .connected && model.framebuffer == Data([255, 0, 0, 255]) }
+            precondition(model.errorDetails == nil)
             model.sendKey(keysym: 66, pressed: true)
             try await waitUntil("fresh input after retry") { model.receivedClipboard == "retry-ok" }
         } else if mode == "raw-chunk-timeout" {

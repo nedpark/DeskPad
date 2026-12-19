@@ -2,6 +2,19 @@ import SwiftUI
 import UIKit
 import Observation
 
+private final class UIKitBackgroundTaskScheduler: SessionBackgroundTaskScheduling {
+    private var taskID: UIBackgroundTaskIdentifier = .invalid
+    func beginBackgroundTask(named name: String, expirationHandler: @escaping @Sendable () -> Void) -> Bool {
+        taskID = UIApplication.shared.beginBackgroundTask(withName: name, expirationHandler: expirationHandler)
+        return taskID != .invalid
+    }
+    func endBackgroundTask() {
+        guard taskID != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(taskID)
+        taskID = .invalid
+    }
+}
+
 struct ContentView: View {
     @AppStorage(YonderConnectionMode.storageKey) private var storedConnectionMode = YonderConnectionMode.standard.rawValue
     @AppStorage("deskpadColorQuality") private var colorQuality = VNCColorQuality.lowLatency
@@ -258,7 +271,7 @@ private struct SessionView: View {
     @AppStorage("deskpadColorQuality") private var colorQuality = VNCColorQuality.lowLatency
     @AppStorage("deskpadScrollSensitivity") private var scrollSensitivity = RemoteScrollSensitivity.double
     @Environment(\.dismiss) private var dismiss
-    @State private var session = VNCSessionModel()
+    @State private var session = VNCSessionModel(backgroundScheduler: UIKitBackgroundTaskScheduler())
     @State private var keyboardController = RemoteKeyboardController()
     @State private var didStart = false
     @Environment(\.scenePhase) private var scenePhase

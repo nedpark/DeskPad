@@ -1,5 +1,4 @@
 import Foundation
-import UIKit
 import Network
 import Observation
 import CryptoKit
@@ -60,6 +59,24 @@ enum VNCConnectionState: Equatable {
         case .reconnecting(let attempt): "Reconnecting (\(attempt)/3)…"
         }
     }
+}
+
+/// Seam so the session can request iOS background execution time without
+/// importing UIKit. The app injects a UIKit-backed scheduler; the macOS
+/// session harness builds with the no-op default, which grants no time and
+/// pauses the session at once.
+@MainActor
+protocol SessionBackgroundTaskScheduling: AnyObject {
+    /// Returns false when the system grants no background time. The expiration
+    /// handler runs on an arbitrary queue when the granted time runs out.
+    func beginBackgroundTask(named name: String, expirationHandler: @escaping @Sendable () -> Void) -> Bool
+    func endBackgroundTask()
+}
+
+@MainActor
+private final class NoopBackgroundTaskScheduler: SessionBackgroundTaskScheduling {
+    func beginBackgroundTask(named name: String, expirationHandler: @escaping @Sendable () -> Void) -> Bool { false }
+    func endBackgroundTask() {}
 }
 
 @Observable
@@ -156,7 +173,12 @@ final class VNCSessionModel {
     private var resumeTask: Task<Void, Never>?
     private var graceTask: Task<Void, Never>?
     private var closeTask: Task<Void, Never>?
-    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    private let backgroundScheduler: any SessionBackgroundTaskScheduling
+    private var backgroundTaskActive = false
+
+    init(backgroundScheduler: (any SessionBackgroundTaskScheduling)? = nil) {
+        self.backgroundScheduler = backgroundScheduler ?? NoopBackgroundTaskScheduler()
+    }
 
     func sceneActive() {
         lifecycleLog("foreground")
@@ -182,16 +204,17 @@ final class VNCSessionModel {
 
     func sceneBackground() {
         sceneInactive()
-        guard intent != nil, backgroundTask == .invalid else { return }
+        guard intent != nil, !backgroundTaskActive else { return }
         lifecycleLog("background grace started")
         let token = recovery.generation
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Yonder session grace") { [weak self] in
+        let granted = backgroundScheduler.beginBackgroundTask(named: "Yonder session grace") { [weak self] in
             Task { @MainActor in
                 guard let self, self.recovery.generation == token, !self.recovery.foreground else { return }
                 self.pauseSession()
             }
         }
-        guard backgroundTask != .invalid else { pauseSession(); return }
+        guard granted else { pauseSession(); return }
+        backgroundTaskActive = true
         graceTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(20))
             guard !Task.isCancelled, let self, self.recovery.generation == token else { return }
@@ -207,9 +230,9 @@ final class VNCSessionModel {
 
     private func endGrace() {
         graceTask?.cancel(); graceTask = nil
-        if backgroundTask != .invalid {
-            UIApplication.shared.endBackgroundTask(backgroundTask)
-            backgroundTask = .invalid
+        if backgroundTaskActive {
+            backgroundScheduler.endBackgroundTask()
+            backgroundTaskActive = false
         }
     }
 
@@ -341,7 +364,7 @@ final class VNCSessionModel {
         sessionTask?.cancel()
         resumeTask?.cancel()
         graceTask?.cancel()
-        if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+        if backgroundTaskActive { backgroundScheduler.endBackgroundTask() }
         inputQueue.cancel()
         if let client { Task { await client.close() } }
     }
@@ -530,6 +553,13 @@ nonisolated private struct RFBConnectionClosed: LocalizedError {
     var errorDescription: String? {
         "The connection to the Mac ended. Check Screen Sharing and the network, then reconnect."
     }
+}
+
+// A deadline the client arms itself: first frame, a Raw or ZRLE payload, or a
+// response read or send. Unlike a server-initiated termination, a self-triggered
+// deadline must not start an automatic reconnect and ends the session in `.failed`.
+nonisolated private struct RFBLocalTimeout: LocalizedError {
+    var errorDescription: String? { "The server timed out." }
 }
 
 // The first-frame task and Network callbacks run on different executors.
@@ -1072,7 +1102,7 @@ private actor RFBClient {
     private nonisolated func receiveError(_ detail: String) -> Error {
         if let failure = hpTerminalFailure.value { return failure }
         return timeoutState.didExpire
-            ? ClientError.connection("The server timed out.")
+            ? RFBLocalTimeout()
             : RFBConnectionClosed(detail: detail)
     }
 
@@ -1539,7 +1569,7 @@ private actor RFBClient {
         while row < rectHeight {
             try Task.checkCancellation()
             guard ContinuousClock.now < deadline else {
-                throw ClientError.connection("The server timed out.")
+                throw RFBLocalTimeout()
             }
             let count = min(rowsPerChunk, rectHeight - row)
             // The outer timer owns the whole rectangle deadline; chunk reads
@@ -1550,7 +1580,7 @@ private actor RFBClient {
         }
         try Task.checkCancellation()
         guard ContinuousClock.now < deadline else {
-            throw ClientError.connection("The server timed out.")
+            throw RFBLocalTimeout()
         }
     }
 
