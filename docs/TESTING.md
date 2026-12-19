@@ -1,6 +1,6 @@
 # Local verification
 
-The shared DeskPad scheme includes the DeskPadTests unit-test target. Test sources live in the repository-root DeskPadTests directory, outside the application source group.
+Yonder Remote is built from the upstream project's Xcode files, so the project file (`DeskPad.xcodeproj`), the app scheme (`DeskPad`), the test target (`DeskPadTests`) and the built app (`DeskPad.app`) keep that name. The commands below use them as they are. The test sources sit in the repository-root `DeskPadTests` folder, outside the app's source group.
 
 The app requires iOS or iPadOS 27.3 or later, so build and run the tests with the iOS 27.3 simulator runtime. To find an iPad simulator's ID:
 
