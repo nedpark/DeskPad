@@ -361,15 +361,20 @@ struct RenamedKeychainService: Sendable {
     }
 
     func read(account: String) throws -> Data? {
-        if let data = try storage.read(service: current, account: account) { return data }
+        var data = try storage.read(service: current, account: account)
         for name in previous {
-            guard let data = try storage.read(service: name, account: account) else { continue }
-            // Add before deleting, so an interrupted move leaves a copy rather than none.
-            let added = try storage.add(data, service: current, account: account)
-            try storage.delete(service: name, account: account)
-            return added ? data : try storage.read(service: current, account: account)
+            guard let old = try storage.read(service: name, account: account) else { continue }
+            if data == nil {
+                // Copy before deleting, so an interrupted move leaves a copy rather than none.
+                // A competing writer's item wins over the old copy.
+                data = try storage.add(old, service: current, account: account)
+                    ? old : try storage.read(service: current, account: account)
+            }
+            // The current item wins. A failed delete leaves a duplicate that the
+            // next read deletes again; it never replaces the current item.
+            try? storage.delete(service: name, account: account)
         }
-        return nil
+        return data
     }
 
     /// Returns false when the item already exists under any name.
@@ -388,9 +393,10 @@ struct RenamedKeychainService: Sendable {
         }
     }
 
-    /// Removes the item under every name, so an old copy can't come back.
+    /// Removes the item under every name. Old copies go first: if one can't be
+    /// deleted, the current item stays, so an outdated copy can't come back.
     func remove(account: String) throws {
-        try storage.delete(service: current, account: account)
         for name in previous { try storage.delete(service: name, account: account) }
+        try storage.delete(service: current, account: account)
     }
 }

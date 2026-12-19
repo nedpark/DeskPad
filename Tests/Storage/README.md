@@ -7,7 +7,7 @@ Tests/Storage/run.sh
 ```
 
 The script compiles the actual `Yonder/Connections/ConnectionStore.swift` with Foundation,  
-Observation, and Security, treats compiler warnings as errors, and executes twenty  
+Observation, and Security, treats compiler warnings as errors, and executes twenty-one  
 isolated scenarios. It uses temporary JSON files, private UserDefaults suites,  
 and an injected credential store; it never reads or changes real Keychain items.
 

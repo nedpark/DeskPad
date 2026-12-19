@@ -18,7 +18,8 @@ enum Failure: Error { case injected, expectedFailure }
 final class MemoryKeychainItems: KeychainItemStorage, @unchecked Sendable {
     struct Key: Hashable { let service: String; let account: String }
     var items: [Key: Data] = [:]
-    var failDeletes = false
+    /// Services whose deletes fail.
+    var failDeletes: Set<String> = []
     func read(service: String, account: String) throws -> Data? { items[Key(service: service, account: account)] }
     func add(_ data: Data, service: String, account: String) throws -> Bool {
         let key = Key(service: service, account: account)
@@ -33,7 +34,7 @@ final class MemoryKeychainItems: KeychainItemStorage, @unchecked Sendable {
         return true
     }
     func delete(service: String, account: String) throws {
-        if failDeletes { throw Failure.injected }
+        if failDeletes.contains(service) { throw Failure.injected }
         items.removeValue(forKey: Key(service: service, account: account))
     }
 }
@@ -59,8 +60,9 @@ final class MemoryKeychainItems: KeychainItemStorage, @unchecked Sendable {
         try currentPasswordWinsOverPreviousService()
         try interruptedServiceMoveKeepsPassword()
         try removedPasswordDoesNotReturn()
+        try failedRemovalKeepsCurrentPassword()
         try pinSavedUnderPreviousServiceIsNotReplaced()
-        print("Storage tests passed (20 scenarios)")
+        print("Storage tests passed (21 scenarios)")
     }
 
     static func directory() throws -> URL {
@@ -362,15 +364,21 @@ final class MemoryKeychainItems: KeychainItemStorage, @unchecked Sendable {
         try keychain.set("new", for: id)
         do { let value = try keychain.password(for: id); precondition(value == "new") }
     }
+    /// The old copy can't be deleted: the password still reads, and a later
+    /// read clears the old copy so only the current item remains.
     static func interruptedServiceMoveKeepsPassword() throws {
         let storage = MemoryKeychainItems()
         let id = UUID()
+        let current = MemoryKeychainItems.Key(service: currentCredentials, account: id.uuidString)
         storage.items[.init(service: previousCredentials, account: id.uuidString)] = Data("secret".utf8)
-        storage.failDeletes = true
+        storage.failDeletes = [previousCredentials]
         let keychain = CredentialKeychain(storage: storage)
-        try expectFailure { _ = try keychain.password(for: id) }
-        storage.failDeletes = false
         do { let value = try keychain.password(for: id); precondition(value == "secret") }
+        precondition(storage.items.count == 2 && storage.items[current] == Data("secret".utf8))
+        try keychain.set("changed", for: id)
+        storage.failDeletes = []
+        do { let value = try keychain.password(for: id); precondition(value == "changed") }
+        precondition(storage.items == [current: Data("changed".utf8)], "Old copy should be gone after retry")
     }
     static func removedPasswordDoesNotReturn() throws {
         let storage = MemoryKeychainItems()
@@ -378,6 +386,22 @@ final class MemoryKeychainItems: KeychainItemStorage, @unchecked Sendable {
         storage.items[.init(service: currentCredentials, account: id.uuidString)] = Data("new".utf8)
         storage.items[.init(service: previousCredentials, account: id.uuidString)] = Data("old".utf8)
         let keychain = CredentialKeychain(storage: storage)
+        try keychain.remove(for: id)
+        do { let value = try keychain.password(for: id); precondition(value == nil && storage.items.isEmpty) }
+    }
+    /// If the old copy can't be deleted, removal fails and the current password
+    /// stays, so the outdated copy never takes its place.
+    static func failedRemovalKeepsCurrentPassword() throws {
+        let storage = MemoryKeychainItems()
+        let id = UUID()
+        let current = MemoryKeychainItems.Key(service: currentCredentials, account: id.uuidString)
+        storage.items[current] = Data("new".utf8)
+        storage.items[.init(service: previousCredentials, account: id.uuidString)] = Data("old".utf8)
+        storage.failDeletes = [previousCredentials]
+        let keychain = CredentialKeychain(storage: storage)
+        try expectFailure { try keychain.remove(for: id) }
+        do { let value = try keychain.password(for: id); precondition(value == "new", "Outdated password came back") }
+        storage.failDeletes = []
         try keychain.remove(for: id)
         do { let value = try keychain.password(for: id); precondition(value == nil && storage.items.isEmpty) }
     }
