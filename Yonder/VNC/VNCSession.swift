@@ -704,10 +704,18 @@ private actor RFBClient {
                 throw ClientError.serverRejected(reason)
             }
             let securityTypes = try await readExactly(securityCount)
+            #if DEBUG
+            let offered = securityTypes.map(String.init).joined(separator: ",")
+            VNCControlDiagnostics.logger.notice("security types offered=\(offered, privacy: .public)")
+            #endif
             if requestsHighPerformance {
-                guard usesAppleExtensions, securityTypes.contains(33), let password else {
-                    throw ClientError.invalidServerMessage("High Performance experiment authentication isn't supported.")
+                // Apple extensions were already required after the version exchange.
+                guard securityTypes.contains(33) else {
+                    let offered = securityTypes.map(String.init).joined(separator: ", ")
+                    throw ClientError.invalidServerMessage("This Mac doesn't offer High Performance sign-in (security type 33). It offers types: \(offered).")
                 }
+                guard !username.isEmpty else { throw ClientError.usernameRequired }
+                guard let password else { throw ClientError.passwordRequired }
                 usesHighPerformance = true
                 try await connectHighPerformance(password: password)
                 return

@@ -7,7 +7,7 @@ enum AppleHPDisplayConfiguration {
 
     /// A single 60 Hz SDR mode with one backing pixel per logical point.
     /// Server display-layout replies remain authoritative for input mapping.
-    static func make(width: Int = 1280, height: Int = 720, name: String = "DeskPad Virtual Display") throws -> Data {
+    static func make(width: Int = 1280, height: Int = 720, name: String = "Yonder Virtual Display") throws -> Data {
         guard (320...3840).contains(width), (240...2160).contains(height), width % 2 == 0, height % 2 == 0 else {
             throw Failure.invalidGeometry
         }
