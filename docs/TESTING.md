@@ -32,7 +32,7 @@ xcodebuild build -project DeskPad.xcodeproj -scheme DeskPad \
   CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
 xcrun simctl install <IPAD_SIMULATOR_UDID> \
   build/LiveSimulator/Build/Products/Debug-iphonesimulator/DeskPad.app
-xcrun simctl launch <IPAD_SIMULATOR_UDID> com.africastart.DeskPad
+xcrun simctl launch <IPAD_SIMULATOR_UDID> com.shayonpal.yonder.dev
 ```
 
 This deployment override applies only to the simulator build. Keep the project's original deployment setting for the final device build. Ad-hoc simulator signing does not produce a signed device distribution package.
