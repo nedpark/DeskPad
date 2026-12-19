@@ -2,7 +2,8 @@
 > **This is Shayon Pal's working fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad).**
 > I use DeskPad on iPad to reach my Macs over Tailscale, as a free, open-source replacement for a paid remote-desktop app.
 >
-> - `main` here is upstream DeskPad plus my fork-only files (`CHANGELOG.md`, this note, the sponsor link) and fork-only changes such as my own signing team.
+> - `main` here is upstream DeskPad plus my fork-only files (`CHANGELOG.md`, this note, the sponsor link) and fork-only changes such as my own signing team and bundle IDs.
+> - TestFlight lists the app as Yonder Remote, and the App Store will too, because the name DeskPad was already taken there. The project and the installed app are still called DeskPad.
 > - Features that are useful to everyone go back upstream as pull requests. Each one is built on a branch cut from `upstream/main`, so none of the fork's working files reach the original project.
 > - Upstream changes are merged into `main` here regularly.
 >
