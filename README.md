@@ -1,20 +1,20 @@
 > [!NOTE]
 > **This is Shayon Pal's working fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad).**
-> I use DeskPad on iPad to reach my Macs over Tailscale, as a free, open-source replacement for a paid remote-desktop app.
+> I use Yonder Remote on iPad to reach my Macs over Tailscale, as a free, open-source replacement for a paid remote-desktop app.
 >
 > - `main` here is upstream DeskPad plus my fork-only files (`CHANGELOG.md`, this note, the sponsor link) and fork-only changes such as my own signing team and bundle IDs.
-> - TestFlight lists the app as Yonder Remote, and the App Store will too, because the name DeskPad was already taken there. The project and the installed app are still called DeskPad.
+> - The app is now called Yonder Remote, which is also its name on TestFlight and later the App Store, because DeskPad was already taken there. This repo, the Xcode project and the name on the home screen still say DeskPad for now.
 > - Features that are useful to everyone go back upstream as pull requests. Each one is built on a branch cut from `upstream/main`, so none of the fork's working files reach the original project.
 > - Upstream changes are merged into `main` here regularly.
 >
-> For the app itself, everything below is the upstream README, minus its link to a translated copy.
+> For the app itself, everything below is the upstream README under the app's new name, minus its link to a translated copy.
 
-# DeskPad
+# Yonder Remote
 
-DeskPad is a native SwiftUI VNC client for iPhone and iPad. Save server connections, view remote desktops, and interact with them using touch, a keyboard, or a pointer.
+Yonder Remote is a native SwiftUI VNC client for iPhone and iPad. Save server connections, view remote desktops, and interact with them using touch, a keyboard, or a pointer.
 
 <p align="left">
-  <img src="AppIcon.png" alt="DeskPad app icon" width="120" />
+  <img src="AppIcon.png" alt="Yonder Remote app icon" width="120" />
 </p>
 
 ## Features
@@ -32,7 +32,7 @@ DeskPad is a native SwiftUI VNC client for iPhone and iPad. Save server connecti
 
 ## Security and limitations
 
-DeskPad does not provide TLS or transport encryption for ordinary RFB sessions. Authentication does not encrypt the ongoing session: remote screen contents and input are transmitted without transport encryption. Standard VNC password authentication uses weak DES-based challenge-response, and None security provides no authentication. Apple Diffie–Hellman authentication does not encrypt all subsequent RFB traffic. Use DeskPad only on a trusted private network or through a VPN, and do not expose a VNC server directly to the public internet.
+Yonder Remote does not provide TLS or transport encryption for ordinary RFB sessions. Authentication does not encrypt the ongoing session: remote screen contents and input are transmitted without transport encryption. Standard VNC password authentication uses weak DES-based challenge-response, and None security provides no authentication. Apple Diffie–Hellman authentication does not encrypt all subsequent RFB traffic. Use Yonder Remote only on a trusted private network or through a VPN, and do not expose a VNC server directly to the public internet.
 
 Clipboard support is limited to classic RFB Latin-1 text; extended Unicode clipboard encoding is not negotiated. Keyboard text is subject to RFB keysym and server limitations. Available pointer and gesture behavior depends on the device and input source.
 
@@ -49,7 +49,7 @@ The Apple-specific high-performance media code in `DeskPad/HighPerformance/` is 
 1. Clone this repository.
 2. Open `DeskPad.xcodeproj` in Xcode.
 3. Select an iPhone or iPad simulator, or a connected device.
-4. Build and run the `DeskPad` app.
+4. Build and run the `DeskPad` scheme.
 5. Add a VNC server connection. The default port is `5900`.
 
 For test and build commands, simulator caveats, and standalone protocol harnesses, see [docs/TESTING.md](docs/TESTING.md).

@@ -52,7 +52,7 @@ ClientInit 0xC1 is used by both mirror and curtain sessions. The reference's
 0x1d SetDisplayConfiguration; the `curtain=False` branch skips that message.
 The mirror builder preserves ClientInit, ViewerInfo, encryption setup and caller
 selected encodings, with no display mutation API. Its wire profile constants
-are compatibility identifiers, not a claim that DeskPad is Screen Sharing.app.
+are compatibility identifiers, not a claim that Yonder Remote is Screen Sharing.app.
 This is code/protocol evidence; mirror playback has not been live-validated.
 Do not infer that merely omitting display configuration proves host invariance.
 
