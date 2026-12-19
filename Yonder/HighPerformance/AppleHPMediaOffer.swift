@@ -52,7 +52,7 @@ nonisolated struct AppleHPMediaOffer {
     private static func plist(video: Bool, ssrc: UInt32, profile: VideoProfile, enableLTR: Bool, nativeCodecBanks: Bool) throws -> Data {
         var endpoint = Proto()
         endpoint.number(1, 0); endpoint.number(2, 1)
-        endpoint.string(3, "DeskPad"); endpoint.string(4, "1.1")
+        endpoint.string(3, "Yonder"); endpoint.string(4, "1.1")
         endpoint.string(5, ProcessInfo.processInfo.operatingSystemVersionString)
         let dictionary: [String: Any] = [
             "avcMediaStreamNegotiatorMode": video ? 7 : 8,
@@ -118,7 +118,7 @@ nonisolated struct AppleHPMediaOffer {
         var message = Proto()
         message.number(1, 1); message.number(2, 1)
         message.bytes(video ? 5 : 3, description.data)
-        message.string(6, "DeskPad 1.1")
+        message.string(6, "Yonder 1.1")
         message.number(8, 0)
         // Negotiator's audio capability/tier records are required in both offers.
         let tiers: [(UInt64, UInt64, UInt64?)] = [

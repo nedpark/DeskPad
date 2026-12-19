@@ -42,9 +42,9 @@ for profile, expected_type, variants, selector in [(0, 123, 4, 1), (1, 100, 2, 1
         plist = plistlib.loads(data)
         assert plist['avcMediaStreamNegotiatorMode'] == (7 if video else 8)
         endpoint = decode(plist['avcMediaStreamOptionRemoteEndpointInfo'])
-        assert endpoint[3] == [b'DeskPad']
+        assert endpoint[3] == [b'Yonder']
         blob = decode(zlib.decompress(plist['avcMediaStreamNegotiatorMediaBlob']))
-        assert blob[6] == [b'DeskPad 1.1'] and len(blob[9]) == 10
+        assert blob[6] == [b'Yonder 1.1'] and len(blob[9]) == 10
         desc = decode(blob[5 if video else 3][0])
         assert desc[1] == [ssrc]
         if video:
