@@ -1,5 +1,6 @@
 > [!NOTE]
 > **This is a fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad).**
+> 
 > Yonder Remote in meant to be a free and open-source remote desktop app. Today, it is just a iOS app that is meant to connect to macOS devices via local and TailScale networks. Connecting via public IPs is possible, but not recommended.
 
 # Yonder Remote
