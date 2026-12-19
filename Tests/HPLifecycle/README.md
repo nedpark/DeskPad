@@ -1,44 +1,39 @@
-# HP session lifetime regression
+# HP session lifetime
 
-Run without a remote connection:
+**Checks that a High Performance session starts, times out and shuts down in order, and never changes the Mac's display.**
+
+Run from the repository root. No remote connection is needed:
 
 ```sh
 swiftc -swift-version 6 Yonder/AppleHPSessionLifecycle.swift Tests/HPLifecycle/Harness.swift -o /tmp/yonder-hp-lifecycle-test
 /tmp/yonder-hp-lifecycle-test
 ```
 
-Covers startup timeout, presentation cancelling the timeout, terminal-session
-reuse rejection, idempotent ordered cancellation, and rejection of display
-mutation when no verified restoration implementation exists.
+| Check | What it proves |
+| --- | --- |
+| Startup timeout | A session that never shows output gives up |
+| Presentation | Showing output cancels the timeout |
+| Reuse | A finished session can't be started again |
+| Cancellation | Cleanup runs once, in order, however many times it's asked for |
+| Display policy | Any request to change the Mac's display is refused, since there is no verified way to restore it |
 
-Integration requirements:
+## Rules for code that uses the lifecycle
 
-- Create a lifecycle for every attempt, call begin before network startup.
-- Supply nonblocking cancellation closures; control closure must call
-  `NWConnection.forceCancel()` (abortive TCP close), not merely cancel a reader.
-- Stop on user disconnect, background, error, peer close, and parent cancellation.
-- Call presentationConfirmed only after actual output presentation is established.
-  Authentication, received media, enqueued buffers, or pipeline.isPlaying alone
-  do not prove a frame was shown or sound was rendered.
-- Call validateDisplayPolicy before any 0x1d display configuration or curtain path.
-  Current implementation intentionally rejects these operations. A baseline RFB
-  size cannot restore the physical screen's mode, identity, scale, or arrangement.
+- Create a lifecycle for every attempt, and call `begin` before network startup.
+- Cancellation closures must not block. The control closure must call `NWConnection.forceCancel()` (an abortive TCP close), not just cancel a reader.
+- Stop on user disconnect, moving to the background, an error, the peer closing, and the parent being cancelled.
+- Call `presentationConfirmed` only once output is actually on screen. Authentication, received media, enqueued buffers or `pipeline.isPlaying` don't prove a frame was shown or a sound was played.
+- Call `validateDisplayPolicy` before any 0x1d display configuration or curtain path. The current code refuses these on purpose. A baseline RFB size can't restore the physical screen's mode, identity, scale or arrangement.
 
-Protocol evidence, investigated read-only:
+## Protocol evidence
 
-- Local reference `src/isharescreen/proxy/session.py`,
-  `_teardown_negotiation_tcp` and `close`, uses SO_LINGER {1,0} then close
-  (TCP RST). Its comments report native-client no-goodbye behavior and a long
-  FIN teardown delay. This justifies abortive close, not a claim of restoration.
-- `src/isharescreen/proxy/protocol/rfb.py:build_virtual_display` constructs
-  0x1d virtual-display creation/resize. It does not provide a documented physical
-  display restoration message or a verified count-zero removal operation.
-- Existing live prototype altered host display state and did not establish
-  restoration after termination. Therefore this change neither sends invented
-  rollback packets nor claims the host is restored when local cleanup finishes.
+These were read, not run:
 
-Source reference is AGPL; implementation here is independently authored from
-protocol facts, using no copied implementation. No live-host test was performed.
+- In the local reference `src/isharescreen/proxy/session.py`, `_teardown_negotiation_tcp` and `close` set SO_LINGER {1,0} and then close, which sends a TCP RST. Its comments report that the native client sends no goodbye and that a FIN teardown is slow. That justifies an abortive close. It says nothing about restoring the display.
+- `src/isharescreen/proxy/protocol/rfb.py:build_virtual_display` builds the 0x1d message that creates or resizes a virtual display. It offers no documented message to restore the physical display, and no verified count-zero removal.
+- An earlier live prototype changed the Mac's display and didn't restore it after the session ended. So this code sends no invented rollback packets and doesn't claim the Mac is restored when local cleanup finishes.
+
+The reference source is AGPL. This implementation was written independently from protocol facts; no code was copied. No live-host test was run.
 
 ## Mirror-only bootstrap
 
@@ -47,32 +42,17 @@ swiftc -swift-version 6 Yonder/AppleHPMirrorHandshake.swift Tests/HPLifecycle/Mi
 /tmp/yonder-hp-mirror-test
 ```
 
-ClientInit 0xC1 is used by both mirror and curtain sessions. The reference's
-`protocol/negotiation.py:_phase_handshake_plaintext` enables curtain by sending
-0x1d SetDisplayConfiguration; the `curtain=False` branch skips that message.
-The mirror builder preserves ClientInit, ViewerInfo, encryption setup and caller
-selected encodings, with no display mutation API. Its wire profile constants
-are compatibility identifiers, not a claim that Yonder Remote is Screen Sharing.app.
-This is code/protocol evidence; mirror playback has not been live-validated.
-Do not infer that merely omitting display configuration proves host invariance.
+Mirror and curtain sessions both send ClientInit 0xC1. In the reference, `protocol/negotiation.py:_phase_handshake_plaintext` turns on curtain mode by sending 0x1d SetDisplayConfiguration, and the `curtain=False` branch skips that message. The mirror builder keeps ClientInit, ViewerInfo, encryption setup and the caller's chosen encodings, and has no way to change the display. Its wire profile constants are compatibility identifiers; they don't claim that Yonder Remote is Screen Sharing.app.
 
-## Server identity integration
+This is code and protocol evidence only. Mirror playback hasn't been checked live, and leaving out the display configuration doesn't by itself prove the Mac's display is untouched.
 
-AppleHPAuthentication.verifyKey runs immediately after RSA DER parsing and
-before wrapping/sending credentials. Never replace it with an empty closure.
-The app's current CredentialKeychain stores passwords; there is no existing
-server-pin confirmation UI. Add a separate Keychain service for HP server pins,
-keyed by normalized connection endpoint (host plus port, not resolved IP and not
-username). Hash the server's validated DER with SHA-256 and compare exactly.
+## Server identity
 
-On first contact, present host/port and fingerprint and suspend authentication
-until explicit user trust or cancellation. This is trust-on-first-use, not
-independent proof of identity. For changed keys, stop authentication and show old
-and new fingerprints; never silently overwrite a saved pin. A successful user
-approval persists the exact observed key hash before authentication continues.
-Use connection-generation identity so a late approval cannot trust a subsequent
-connection. Do not log DER or credentials. Pin trust must be revocable separately
-from password deletion. Password presence is not consent to trust an unseen key.
+`AppleHPAuthentication.verifyKey` runs right after the RSA DER is parsed and before credentials are wrapped and sent. Never replace it with an empty closure.
+
+The app pins each Mac's key in its own Keychain service, `com.shayonpal.yonder.hp-server-pins`, separate from passwords. A pin is keyed by the normalized endpoint (host plus port, not the resolved IP and not the username) and holds the SHA-256 of the validated DER.
+
+On first contact the app shows the host, port and fingerprint and holds authentication until you trust or cancel. That is trust on first use, not independent proof of identity. If the key changes, authentication stops; a saved pin is never overwritten silently. An approval saves the exact key hash before authentication continues, and it applies only to the connection attempt it was shown for, so a late approval can't trust a later connection. Pins can be revoked separately from passwords, and having a password saved is not consent to trust a key you haven't seen. DER and credentials are never logged.
 
 ## Server pin helper
 
@@ -81,16 +61,19 @@ swiftc -swift-version 6 Yonder/AppleHPServerTrust.swift Yonder/Connections/Conne
 /tmp/yonder-hp-trust-test
 ```
 
-`AppleHPServerTrust.inspect(der:host:port:)` returns `.trusted` or
-`.approvalRequired(Challenge)`. The UI must display the challenge endpoint and
-fingerprint, then call `approve(challenge)` only for an explicit acceptance in
-the same live connection generation. On rejection/disconnect, call `cancel`.
-The helper rejects superseded challenges and changed stored keys, and writes
-pins through an insert-only Keychain operation to prevent competing approvals
-from overwriting one another. A changed key has no automatic approval path.
+`AppleHPServerTrust.inspect(der:host:port:)` returns `.trusted` or `.approvalRequired(Challenge)`. The UI shows the challenge's endpoint and fingerprint, then calls `approve(challenge)` only when you accept in the same live connection attempt. On rejection or disconnect it calls `cancel`.
 
-The store is injected in the harness; tests do not modify the user's Keychain.
-DER must already have passed the authentication helper's RSA parser. Pins use a
-separate non-synchronizing, device-only Keychain service. Account is SHA-256 of
-normalized host plus port; value is SHA-256 of DER. Password records are untouched.
-No key material, credentials, or fingerprints are logged by the implementation.
+The helper rejects superseded challenges and changed keys, and writes pins with an insert-only Keychain operation so two approvals can't overwrite each other. A changed key has no automatic approval path.
+
+The harness injects its own store, so it never touches your Keychain. DER must already have passed the authentication helper's RSA parser. Pins use a device-only Keychain service that doesn't sync. The account is the SHA-256 of the normalized host plus port; the value is the SHA-256 of the DER. Password records are left alone, and the code logs no key material, credentials or fingerprints.
+
+## Connection mode and datagram inbox
+
+Two smaller harnesses live here too. The first checks that Standard mode is the default, that High Performance is an explicit saved choice, and that switching modes leaves the color-quality preference alone. The second checks the bounded datagram inbox.
+
+```sh
+swiftc -swift-version 6 Yonder/YonderConnectionMode.swift Tests/HPLifecycle/ConnectionModeHarness.swift -o /tmp/yonder-connection-mode-test
+/tmp/yonder-connection-mode-test
+swiftc -swift-version 6 -parse-as-library Yonder/AppleHPDatagramInbox.swift Tests/HPLifecycle/InboxHarness.swift -o /tmp/yonder-hp-inbox-test
+/tmp/yonder-hp-inbox-test
+```

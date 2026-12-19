@@ -1,25 +1,11 @@
 # Optional single-picture HEVC offer
 
-`AppleHPMediaOffer.make(videoProfile: .hevcSinglePicture)` emits one codec bank:
-identifier 100, two resolution variants, bank selector 14 and the associated
-AVC-labelled parameter string. The identifier/name mismatch is deliberate:
-reference runtime observations map bank100 to HEVC output and bank123 to AVC.
-This implementation was independently assembled from those wire-field facts.
+`AppleHPMediaOffer.make(videoProfile: .hevcSinglePicture)` sends one codec bank: identifier 100, two resolution variants, bank selector 14, and the AVC-labelled parameter string that goes with it. The mismatch between identifier and name is deliberate. Runtime observations of the reference map bank 100 to HEVC output and bank 123 to AVC. This code was written independently from those wire-field facts.
 
-Both profiles set VideoSettings field6 (tilesPerFrame) to1 and disable LTR.
-The reference defaults HEVC to4, but explicitly allows field6 override1 and
-states that the server honors it. This establishes a concrete requested profile,
-not proof that every Mac will honor it or every iPad will decode its chroma format.
-The media answer's video description field6 is the negotiated tile count; reject
-anything other than1 in a single-picture renderer. Root parser already allows
-payload100, but transport/pipeline must select HEVC explicitly and validate the
-actual NAL/SPS format. A successful 6K encoder creation is not a decoder test.
+Both profiles set VideoSettings field 6 (`tilesPerFrame`) to 1 and turn off LTR. The reference defaults HEVC to 4 tiles, but it explicitly allows overriding field 6 to 1 and says the server honors that. So the offer asks for a specific profile. It doesn't prove that every Mac will honor it, or that every iPad can decode its chroma format.
 
-No host display geometry or scaling request is added. Header flags remain BE5
-because the runtime reference documents the agent IPC byte swap; the RFC's
-host-load-only LE interpretation is contradicted by its runtime observations.
+Field 6 in the media answer's video description is the negotiated tile count; a single-picture renderer must reject anything but 1. The root parser already accepts payload type 100, but the transport and pipeline must choose HEVC explicitly and validate the actual NAL and SPS format. Creating a 6K encoder successfully doesn't test the decoder.
 
-`python3 Tests/HighPerformance/run-offer.py` independently parses both generated
-Swift offers through plistlib, zlib and a Python protobuf decoder. It verifies
-bank identifiers, selector/count, single picture, disabled LTR, audio profile,
-header framing and fresh random keys. No network or Keychain access occurs.
+No host display geometry or scaling request is added. Header flags stay big endian (BE5), because the runtime reference documents a byte swap at the agent IPC boundary. The RFC's little-endian reading, based only on how the host loads the word, is contradicted by its own runtime observations.
+
+`python3 Tests/HighPerformance/run-offer.py` parses both generated Swift offers independently with plistlib, zlib and a Python protobuf decoder. It checks bank identifiers, selector and count, single picture, disabled LTR, the audio profile, header framing and fresh random keys. It doesn't touch the network or the Keychain.

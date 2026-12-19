@@ -1,20 +1,22 @@
 # Native HP pointer envelope
 
+**Checks that High Performance pointer events are encrypted and framed the way the Mac expects.**
+
+Run from the repository root:
+
 ```sh
 swiftc -swift-version 6 Yonder/HighPerformance/AppleHPRecordCipher.swift Tests/HighPerformancePointer/Harness.swift -o /tmp/yonder-hp-pointer-test
 /tmp/yonder-hp-pointer-test
 ```
 
-Wire facts: HP pointers use inner type0x10 plus one AES-128-ECB block, followed
-by the existing outer authenticated control record. The 16-byte inner plaintext
-is ten timing/padding zero bytes, sentinel0xff, button mask and two BE unsigned
-16-bit desktop coordinates. Inner encryption uses the current control key after
-rekey. No key is exported from the cipher. Existing standard VNC retains its
-six-byte type0x05 message. Keyboard type0x04 remains unchanged.
+## Wire format
 
-The independent test decrypts both layers, checks exact plaintext at unsigned
-coordinate/button boundaries, exercises several sequential records and a rekey,
-and rejects use before key installation. No live input is sent. Protocol facts
-were checked against the reference input controller; its implementation was not
-copied. The reference identifies cursor-tracker side effects on type0x10; this
-change is not proof that all prior input failures were caused by type0x05.
+An HP pointer event is inner type 0x10 plus one AES-128-ECB block, wrapped in the existing outer authenticated control record. The 16-byte inner plaintext is ten zero bytes for timing and padding, the sentinel 0xff, the button mask, and two big-endian unsigned 16-bit desktop coordinates. After a rekey, the inner block uses the current control key. The cipher never exports a key.
+
+Standard VNC keeps its six-byte type 0x05 pointer message, and keyboard type 0x04 is unchanged.
+
+## What the test covers
+
+The harness decrypts both layers and checks the exact plaintext at the edges of the coordinate and button ranges. It sends several records in a row and through a rekey, and it refuses use before a key is installed. No live input is sent.
+
+The protocol facts were checked against the reference input controller; none of its code was copied. The reference notes that type 0x10 has side effects on cursor tracking. This change doesn't prove that every earlier input failure came from using type 0x05.

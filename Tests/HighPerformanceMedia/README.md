@@ -1,9 +1,15 @@
-# High-performance media packet and clock checks
+# High Performance media packets and clock
 
-Run `Tests/HighPerformanceMedia/run.sh` on a host with Swift installed. This is a pure Foundation executable; it does not connect to a server or change remote display settings.
+**Checks RTP and RTCP packet parsing and the media clock with synthetic packets.**
 
-`HighPerformanceRTPPacket` consumes **authenticated and decrypted** RTP; `HighPerformanceSenderReport.parseCompound` consumes authenticated/decrypted RTCP with the SRTCP trailer already removed. Neither performs SRTP decryption, replay protection, or RTP/RTCP multiplex classification. Callers must apply those before parsing.
+```sh
+Tests/HighPerformanceMedia/run.sh
+```
 
-`HighPerformanceMediaClock` assigns sender-relative presentation seconds from RTCP Sender Reports. Each SSRC's clock rate must come from negotiation, not be assumed equal across audio and video. Streams without a Sender Report have no presentation time. Periodic reports are required to keep RTP deltas within half the 32-bit timestamp range. Reset on reconnect, renegotiation or SSRC reuse. A decoder/renderer must anchor these times to a local monotonic playout clock and manage jitter/loss separately.
+It's a plain Foundation executable. It doesn't connect to a server or change any display settings.
 
-This component is groundwork only: there is no socket receiver, codec decoding, audio playback, or visible synchronized rendering wired into Yonder Remote yet. Synthetic tests establish packet bounds and clock arithmetic, not live Apple interoperability or perceptual A/V sync.
+`HighPerformanceRTPPacket` takes RTP that is **already authenticated and decrypted**. `HighPerformanceSenderReport.parseCompound` takes authenticated, decrypted RTCP with the SRTCP trailer removed. Neither does SRTP decryption, replay protection or RTP/RTCP multiplex classification; the caller does those first.
+
+`HighPerformanceMediaClock` turns RTCP Sender Reports into presentation times relative to the sender. Each SSRC's clock rate comes from negotiation; don't assume audio and video share one. A stream with no Sender Report has no presentation time. Reports have to keep arriving so RTP deltas stay within half the 32-bit timestamp range. Reset the clock on reconnect, renegotiation or SSRC reuse. The decoder or renderer anchors these times to a local monotonic playout clock and handles jitter and loss itself.
+
+The app's datagram transport feeds these types after SRTP. The tests use synthetic packets, so they prove packet bounds and clock arithmetic, not live Apple interoperability or audio and video staying in sync to the eye and ear.

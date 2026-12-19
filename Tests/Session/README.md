@@ -1,65 +1,87 @@
-Run from the repository root on macOS with Xcode command line tools installed:
+# VNC session over loopback TCP
+
+**Checks the real session model and transport against scripted RFB servers on loopback, with no simulator or real Mac.**
+
+Run from the repository root on macOS with the Xcode command-line tools installed:
 
 ```sh
 python3 Tests/Session/run.py
 ```
 
-The runner compiles the actual session model and transport with `swiftc`, opens loopback TCP listeners, and exercises RFB 3.8 exchanges. It needs no app test target, simulator, external VNC service, or Python packages. The first-frame deadline case takes about 21 seconds each; the full suite takes about 100 seconds. Use `--quick` to omit the slow Raw case and three deadline cases.
+> [!WARNING]
+> `run.py` doesn't compile on macOS right now: `Yonder/VNC/VNCSession.swift` imports UIKit. The other harnesses in this folder still run.
 
-A delayed 4 MiB Raw payload takes over 20 seconds and must still connect with exact pixels. Raw reads use a fixed 20-second allowance plus one second per MiB, capped at 120 seconds; only validated nonempty Raw headers can replace the initial 20-second first-frame deadline. Continuous payload trickle does not renew the budget.
+The runner compiles the session model and transport with `swiftc`, opens loopback TCP listeners and plays RFB 3.8 exchanges against them. It needs no app test target, simulator, outside VNC service or Python packages. Each first-frame deadline case takes about 21 seconds, and the full suite about 100. Add `--quick` to skip the slow Raw case and the timeout cases, or `--case=NAME` to run one case.
 
-Coverage includes empty updates before first pixels, exact pixel conversion, reconnect while a read is pending, model deallocation during an active read, rejected framebuffer bounds, terminal errors followed by late network activity, an independent first-frame deadline despite continuous bells, empty updates, zero-area Raw rectangles, or repeated DesktopSize messages, Latin-1 clipboard receive/send and Unicode refusal, RFB 3.5 fallback to 3.3 with verified DES authentication and SecurityResult consumption, and 50 ordered key-down/key-up pairs. A resize regression holds Control and a pointer button, waits for DesktopSize, verifies new presses are refused while release events reach the server, and receives the next Raw frame. Bounded state predicates and explicit first-frame/input acknowledgments avoid depending on machine-speed sleeps. Apple authentication is checked against an RFC 2409 group with a known server exponent: Python derives the shared secret from the transmitted client public key, and system OpenSSL decrypts and checks the credentials. A rejected Apple authentication result without a reason string must fail promptly. The server harness propagates unexpected EOF and requires every assertion to complete. This validates the production Montgomery implementation and fixed-width secret encoding without exposing production private keys.
+| Harness | Command |
+| --- | --- |
+| Session suite | `python3 Tests/Session/run.py` |
+| ZRLE and pixel conversion | `python3 Tests/Session/run-zrle.py` |
+| Input queue | `Tests/Session/run-input-queue.sh` |
+| HP record cipher | `Tests/Session/run-hp-records.sh` |
+| Cursor decoder | See [Cursors](#cursors) |
 
-The clipboard deliberately uses classic RFB Latin-1 and reports a nonfatal `clipboardError` for unsupported text. Extended Unicode clipboard is not negotiated. Cursor and XCursor pseudo-encodings are negotiated independently of framebuffer compression. The tests do not claim encrypted transport or server identity verification; classic RFB and Apple screen-sharing authentication retain their protocol properties.
+## What the session suite covers
 
-Server termination cases cover clean EOF while connected, a TCP reset, and EOF midway through the initial Raw payload. Each requires a distinct ended state with cleared frame/dimensions/clipboard, rejects input after termination, reconnects on a new TCP connection, and verifies fresh input reaches that connection. Locally triggered response/first-frame deadlines retain the failed state; they are not presented as server termination. No automatic reconnect is attempted. These loopback tests do not identify why a real server stopped sharing or detect a silent network blackhole.
+- Empty updates before the first pixels, and exact pixel conversion
+- Reconnecting while a read is pending, and the model being freed during an active read
+- Framebuffer bounds that are out of range
+- Terminal errors followed by late network activity
+- A first-frame deadline that holds despite continuous bells, empty updates, zero-area Raw rectangles or repeated DesktopSize messages
+- Latin-1 clipboard in both directions, and refusing Unicode
+- RFB 3.5 falling back to 3.3, with DES authentication verified and SecurityResult consumed
+- 50 key-down and key-up pairs arriving in order
+- A resize while Control and a pointer button are held: new presses are refused while releases still reach the server, and the next Raw frame arrives
+
+A delayed 4 MiB Raw payload takes over 20 seconds and must still connect with exact pixels. Raw reads get a fixed 20 seconds plus one second per MiB, capped at 120 seconds. Only a validated, non-empty Raw header can replace the initial 20-second first-frame deadline, and a steady trickle of payload doesn't renew the budget.
+
+The tests wait on bounded state checks and explicit first-frame and input acknowledgments, not sleeps that depend on machine speed. Apple sign-in is checked against an RFC 2409 group with a known server exponent: Python derives the shared secret from the client's public key, and the system's OpenSSL decrypts and checks the credentials. A rejected Apple sign-in with no reason string must fail promptly. The server harness passes unexpected EOF up and requires every assertion to complete. Together these validate the production Montgomery code and fixed-width secret encoding without exposing a real private key.
+
+The clipboard uses classic RFB Latin-1 and reports a non-fatal `clipboardError` for text it can't send. Extended Unicode clipboard isn't negotiated. Cursor and XCursor pseudo-encodings are negotiated separately from framebuffer compression. The tests don't claim encrypted transport or server identity checks; classic RFB and Apple screen-sharing sign-in keep their own protocol properties.
+
+### When the server goes away
+
+Server termination cases cover a clean EOF while connected, a TCP reset, and EOF partway through the first Raw payload. Each must end in its own state with the frame, dimensions and clipboard cleared, refuse input afterwards, reconnect on a new TCP connection, and get fresh input to that connection. Deadlines the app triggers itself (response or first frame) keep the failed state and aren't reported as the server ending the session. Nothing reconnects automatically. These loopback tests can't tell why a real server stopped sharing, and they can't detect a network that silently drops packets.
 
 ## Compressed frames and pixel conversion
 
-`python3 Tests/Session/run-zrle.py` builds the production decoder with optimization; add `--debug` for an unoptimized benchmark. Python's independent zlib compressor supplies all ZRLE tile modes, row padding, 65×65 edge tiles, persistent-stream rectangles, invalid palettes/runs, oversized/truncated data, a compression bomb, and expired/in-progress decode budgets. Synthetic 6016×3384 solid and incompressible frames verify the complete RGBA output (SHA-256 for noise) and measure decoding. The Raw benchmark compares every output byte with the previous conversion and checks an inset rectangle's unaffected neighbors.
+```sh
+python3 Tests/Session/run-zrle.py
+```
 
-The TCP suite now verifies preferred ZRLE negotiation, persistent rectangles, malformed ZRLE bounds/length/palette/bomb rejection, and a fixed stalled-payload timeout. Raw remains advertised and all original Raw tests run. ZRLE uses a single persistent zlib stream per connection, 64×64 tiles, and three-byte BGR CPIXELs for the client's negotiated pixel format. The [RFB protocol specification](https://github.com/rfbproto/rfbproto/blob/master/rfbproto.rst#zrle-encoding) and [RFC 6143](https://datatracker.ietf.org/doc/html/rfc6143) define the format. Real Mac support is established by observing encoding 16 on that server, not assumed from the standard.
+This builds the production decoder with optimization; add `--debug` for an unoptimized benchmark. Python's own zlib compressor supplies every ZRLE tile mode, row padding, 65×65 edge tiles, rectangles sharing one stream, invalid palettes and runs, oversized and truncated data, a compression bomb, and decode budgets that have expired or are in progress. Synthetic 6016×3384 solid and incompressible frames check the full RGBA output (with SHA-256 for the noise frame) and time the decode. The Raw benchmark compares every output byte with the previous conversion and checks the neighbors around an inset rectangle.
 
-Compressed receive length is bounded by rectangle size and a 128 MiB absolute limit. Inflated bytes are bounded by the worst legal tile payload, and decode checks the same fixed receive deadline during inflate and tile processing. No progress or repeated message renews a payload budget. DEBUG logs include only sizes, rectangle counts, and receive/decode/update timings.
+The TCP suite also checks that ZRLE is preferred, that rectangles share a stream, that malformed ZRLE bounds, lengths, palettes and bombs are rejected, and that a stalled payload hits a fixed timeout. Raw is still advertised and every Raw test still runs. ZRLE uses one persistent zlib stream per connection, 64×64 tiles, and three-byte BGR CPIXELs for the client's pixel format. The [RFB protocol specification](https://github.com/rfbproto/rfbproto/blob/master/rfbproto.rst#zrle-encoding) and [RFC 6143](https://datatracker.ietf.org/doc/html/rfc6143) define the format. Whether a real Mac supports it is settled by seeing encoding 16 from that Mac, not by assuming the standard.
+
+Compressed data is capped by the rectangle size and by an absolute 128 MiB. Inflated bytes are capped at the largest legal tile payload, and the decoder checks the same fixed receive deadline while inflating and processing tiles. Neither progress nor repeated messages renew a payload budget. Debug logs hold only sizes, rectangle counts and receive, decode and update timings.
 
 ## Input latency and ordering
 
-Run `Tests/Session/run-input-queue.sh` for deterministic suspended-transport tests.
-A 4,000-movement burst must retain only the latest pending motion between button
-edges, keys, clipboard commands and wheel events. The harness also checks that
-cancellation removes pending input, an old suspended sender cannot drain a new
-session, and a suspended send does not retain the queue owner.
+```sh
+Tests/Session/run-input-queue.sh
+```
+
+These tests suspend the transport to stay deterministic. A burst of 4,000 movements must keep only the latest pending motion between button edges, keys, clipboard commands and wheel events. The harness also checks that cancelling removes pending input, that an old suspended sender can't drain a new session's queue, and that a suspended send doesn't keep the queue's owner alive.
+
 ## Color depth and interactive TCP
 
-`VNCSessionModel.connect(..., colorQuality:)` selects one of two formats for the lifetime of a connection: `.fullColor` (RGB888 in 32-bit words) or `.lowLatency` (RGB565 in 16-bit words). The API default preserves full color; the interface selects the user's preference explicitly. ZRLE CPIXELs are respectively 3 or 2 bytes; Raw uses 4 or 2 bytes. RGB565 deliberately reduces color precision while output storage stays RGBA. Reconnecting is required to change quality so no old compressed stream is interpreted with a new format.
+`VNCSessionModel.connect(..., colorQuality:)` picks one of two formats for the life of a connection: `.fullColor` (RGB888 in 32-bit words) or `.lowLatency` (RGB565 in 16-bit words). The API defaults to full color, and the interface passes your preference explicitly. ZRLE CPIXELs are 3 or 2 bytes; Raw pixels are 4 or 2. RGB565 deliberately loses some color precision, while the output stays RGBA. Changing quality needs a reconnect, so an old compressed stream is never read with a new format.
 
-The target Mac accepted RGB565 but reset the connection for both native 8-bit RGB332 and 32-bit-padded RGB332. Neither RGB332 variant is offered by the quality API or retried automatically. Their codec-only tests remain as format coverage. The TCP RGB565 case checks exact SetPixelFormat bytes, asymmetric channel values, and subsequent Raw fallback. Decoder fixtures repeat raw/solid/packed-palette/RLE/edge/persistent-stream and malformed cases at reduced depths. Raw conversion tests exhaustively check all 65,536 RGB565 and 256 RGB332 values (including nonzero padding) against independently rounded color components. Latency depends on screen contents and network/server conditions.
+The test Mac accepted RGB565 but reset the connection for both native 8-bit RGB332 and RGB332 padded to 32 bits. Neither RGB332 variant is offered by the quality API or retried automatically; their codec-only tests stay as format coverage. The TCP RGB565 case checks the exact SetPixelFormat bytes, uneven channel values, and the Raw fallback that follows. Decoder fixtures repeat the raw, solid, packed-palette, RLE, edge, shared-stream and malformed cases at the lower depths. Raw conversion tests check all 65,536 RGB565 values and all 256 RGB332 values (including non-zero padding) against color components rounded independently. Actual latency depends on what's on screen, the network and the server.
 
-TCP `noDelay` disables Nagle buffering for small interactive input events ([Apple API documentation](https://developer.apple.com/documentation/network/nwprotocoltcp/options/nodelay)). No measured millisecond gain is attributed to that flag alone. No server helper, proprietary streaming codec, or server scaling command is added. The standard SetDesktopSize extension requires prior ExtendedDesktopSize support and may change the shared desktop layout; it is separate from color-depth negotiation.
+TCP `noDelay` turns off Nagle buffering for small interactive input events ([Apple API documentation](https://developer.apple.com/documentation/network/nwprotocoltcp/options/nodelay)). No measured gain in milliseconds is credited to that flag alone. No server helper, proprietary streaming codec or server scaling command is added. The standard SetDesktopSize extension needs ExtendedDesktopSize support first and may change the shared desktop layout; it has nothing to do with color depth.
 
-Cursor protocol regression: `python3 Tests/Session/run.py --case=cursor` verifies
-negotiation, a cursor before the first framebuffer, explicit hidden cursor,
-XCursor updates without republishing the framebuffer, and disconnect cleanup.
-The decoder fixture can be run separately:
+## Cursors
+
+`python3 Tests/Session/run.py --case=cursor` checks negotiation, a cursor that arrives before the first framebuffer, an explicitly hidden cursor, XCursor updates that don't republish the framebuffer, and cleanup on disconnect. The decoder fixture runs on its own:
 
 ```sh
 swiftc -parse-as-library Yonder/VNC/RFBZRLEDecoder.swift Yonder/VNC/RFBCursorShape.swift Tests/Session/CursorHarness.swift -o /tmp/yonder-cursor-tests
 /tmp/yonder-cursor-tests
 ```
 
-Cursor formats follow https://github.com/rfbproto/rfbproto/blob/master/rfbproto.rst
-(Cursor and X Cursor pseudo-encodings). Server support is optional; advertising
-these encodings alone does not establish that a particular Mac sends shapes.
+Cursor formats follow the Cursor and X Cursor pseudo-encodings in the [RFB protocol specification](https://github.com/rfbproto/rfbproto/blob/master/rfbproto.rst). Servers don't have to support them, and advertising these encodings doesn't mean a given Mac sends cursor shapes.
 
-`--case=apple-cursor` covers Apple CursorImage (0x450) STORE/SELECT wire
-framing, unknown cache references, following message alignment, and unchanged
-framebuffer revision. The decoder uses an independent bounded zlib stream per
-STORE and caches at most 64 shapes / 16 MiB per connection. Pixel data is BGRA
-plus a separate alpha plane, independent of the negotiated framebuffer depth.
-For servers advertising Apple's 3.889 banner, the client negotiates 3.889,
-sends ClientInit C1 and ViewerInfo, and advertises only cached Apple cursors.
-The test asserts those exact handshake bytes and consumes a bounded status
-heartbeat before cursor updates. Other VNC servers keep the standard handshake
-and Cursor/XCursor encodings. No encrypted record layer, virtual display, or
-automatic framebuffer streaming is enabled. Live Mac QA observed 1104 STORE and
-SELECT updates using this combination; see the main live-QA report for UI checks.
+`--case=apple-cursor` covers Apple CursorImage (0x450) STORE and SELECT framing, references to shapes that aren't cached, alignment of the message that follows, and an unchanged framebuffer revision. The decoder uses its own bounded zlib stream for each STORE and caches at most 64 shapes or 16 MiB per connection. Pixel data is BGRA plus a separate alpha plane, whatever the framebuffer depth.
+
+For servers that announce Apple's 3.889 banner, the client negotiates 3.889, sends ClientInit C1 and ViewerInfo, and advertises only cached Apple cursors. The test asserts those exact handshake bytes and consumes a bounded status heartbeat before the cursor updates. Other VNC servers keep the standard handshake and the Cursor and XCursor encodings. No encrypted record layer, virtual display or automatic framebuffer streaming is turned on. A live test against a Mac saw 1104 STORE and SELECT updates with this combination.
