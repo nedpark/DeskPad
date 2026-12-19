@@ -36,7 +36,7 @@ The harnesses under `Tests/` exercise the protocol, session recovery and storage
 
 Debug builds log a VNC session's connection state and protocol sizes under the app's bundle ID as the subsystem, in the `ControlDiagnostics` category. That is `com.shayonpal.yonder.dev` for a local build. The logs never contain key values, pointer positions, credentials, clipboard contents, host names or server-provided text.
 
-To test how the experimental high-performance mode copes with lost video, launch a Debug build with `--deskpad-hp-drop-after=<seconds>` or `--deskpad-hp-drop-for=<seconds>`. Its diagnostics appear under the same subsystem in the `HPDebugMediaLoss` category.
+To test how the experimental high-performance mode copes with lost video, launch a Debug build with both arguments, for example `--deskpad-hp-drop-after=5 --deskpad-hp-drop-for=2`. The first says when the loss starts and the second how long it lasts; each takes a number of seconds from 0 to 60, and one argument on its own does nothing. Its diagnostics appear under the same subsystem in the `HPDebugMediaLoss` category.
 
 ## Simulator acceptance with saved credentials
 
