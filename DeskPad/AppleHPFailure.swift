@@ -9,7 +9,7 @@ nonisolated enum AppleHPFailure: Error, LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .unsupportedVideoLayout:
-            return "The Mac sent a High Performance screen layout DeskPad doesn't support. Reconnect using Standard Screen Sharing."
+            return "The Mac sent a High Performance screen layout Yonder doesn't support. Reconnect using Standard Screen Sharing."
         case .playbackFailure:
             return "Couldn't play the High Performance screen or sound. Reconnect, or use Standard Screen Sharing."
         case .videoStalled:

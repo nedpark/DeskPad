@@ -15,7 +15,7 @@ nonisolated final class HighPerformanceNativeVideoDecoder: @unchecked Sendable {
         let completion: @MainActor @Sendable (Result<Decoded, HighPerformancePlaybackError>) -> Void
     }
     private let lock = NSLock()
-    private let queue = DispatchQueue(label: "DeskPad.native-video-decode", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "Yonder.native-video-decode", qos: .userInteractive)
     private var entries: [Entry] = []
     private var bytes = 0
     private var running = false
