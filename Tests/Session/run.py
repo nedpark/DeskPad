@@ -3,7 +3,21 @@
 import pathlib, socket, struct, subprocess, sys, tempfile, threading, time, zlib
 root = pathlib.Path(__file__).resolve().parents[2]
 binary = pathlib.Path(tempfile.mkdtemp(prefix='yonder-session-')) / 'session-tests'
-subprocess.run(['swiftc', '-parse-as-library', str(root/'Yonder/Connections/ConnectionStore.swift'), str(root/'Yonder/VNC/VNCSession.swift'), str(root/'Yonder/VNC/RFBCursorShape.swift'), str(root/'Yonder/VNC/RFBInputQueue.swift'), str(root/'Yonder/VNC/RFBZRLEDecoder.swift'), str(root/'Tests/Session/Harness.swift'), '-o', str(binary)], check=True)
+def session_sources():
+    # Every non-UI app source that doesn't need UIKit or SwiftUI. Collecting the
+    # files this way means new session dependencies no longer break the harness.
+    sources = []
+    for path in sorted((root / 'Yonder').rglob('*.swift')):
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith(('Yonder/App/', 'Yonder/UI/')):
+            continue
+        text = path.read_text()
+        if 'import UIKit' in text or 'import SwiftUI' in text:
+            continue
+        sources.append(str(path))
+    sources.append(str(root / 'Tests' / 'Session' / 'Harness.swift'))
+    return sources
+subprocess.run(['swiftc', '-parse-as-library', *session_sources(), '-o', str(binary)], check=True)
 def exact(c,n):
     out=b''
     while len(out)<n:

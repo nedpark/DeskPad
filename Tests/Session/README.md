@@ -8,9 +8,6 @@ Run from the repository root on macOS with the Xcode command-line tools installe
 python3 Tests/Session/run.py
 ```
 
-> [!WARNING]
-> `run.py` doesn't compile on macOS right now: `Yonder/VNC/VNCSession.swift` imports UIKit. The other harnesses in this folder still run.
-
 The runner compiles the session model and transport with `swiftc`, opens loopback TCP listeners and plays RFB 3.8 exchanges against them. It needs no app test target, simulator, outside VNC service or Python packages. Each first-frame deadline case takes about 21 seconds, and the full suite about 100. Add `--quick` to skip the slow Raw case and the timeout cases, or `--case=NAME` to run one case.
 
 | Harness | Command |
@@ -41,7 +38,15 @@ The clipboard uses classic RFB Latin-1 and reports a non-fatal `clipboardError` 
 
 ### When the server goes away
 
-Server termination cases cover a clean EOF while connected, a TCP reset, and EOF partway through the first Raw payload. Each must end in its own state with the frame, dimensions and clipboard cleared, refuse input afterwards, reconnect on a new TCP connection, and get fresh input to that connection. Deadlines the app triggers itself (response or first frame) keep the failed state and aren't reported as the server ending the session. Nothing reconnects automatically. These loopback tests can't tell why a real server stopped sharing, and they can't detect a network that silently drops packets.
+Server termination cases cover a clean EOF while connected, a TCP reset, and an EOF partway through the first Raw payload.
+
+An established session that loses the server — a clean EOF or a TCP reset — reconnects automatically: the model retries up to three times (one, then two, then four seconds) and delivers fresh input to the replacement connection. Input sent while the reconnect is pending is dropped, so it can't reach either the old or the new connection.
+
+An EOF partway through the first Raw payload ends the session: no first frame was ever established, so nothing reconnects, and the model reaches the ended state with the frame, dimensions and clipboard cleared.
+
+Deadlines the app triggers itself — a first-frame deadline, a Raw or ZRLE payload deadline, or a response read or send that times out — keep the failed state. They are never reported as the server ending the session, and they never start an automatic reconnect.
+
+These loopback tests can't tell why a real server stopped sharing, and they can't detect a network that silently drops packets.
 
 ## Compressed frames and pixel conversion
 
