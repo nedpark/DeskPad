@@ -13,9 +13,12 @@
 
 Yonder Remote is a native SwiftUI VNC client for iPhone and iPad. Save server connections, view remote desktops, and interact with them using touch, a keyboard, or a pointer.
 
-<p align="left">
+<!-- markdownlint-disable MD033 -- GitHub needs picture for theme-specific images. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="AppIcon-dark.png" />
   <img src="AppIcon.png" alt="Yonder Remote app icon" width="120" />
-</p>
+</picture>
+<!-- markdownlint-enable MD033 -->
 
 ## Features
 

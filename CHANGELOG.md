@@ -4,6 +4,7 @@ Changes in Yonder Remote, Shayon's fork of DeskPad. Upstream changes merged in a
 
 ## 2026-12-19
 
+- The README now shows the light or dark Yonder Remote icon to match your GitHub theme.
 - Centred the pair of windows in both the light and dark app icons.
 - Yonder Remote now shows two overlapping windows and a sunset on the Home Screen. The dark icon uses brighter window frames against a navy background.
 - The app shows as Yonder on the home screen. Its full name, Yonder Remote, stays on TestFlight and the App Store (fork only)
