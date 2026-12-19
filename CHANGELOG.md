@@ -4,6 +4,7 @@ Changes in Yonder Remote, Shayon's fork of DeskPad. Upstream changes merged in a
 
 ## 2026-12-19
 
+- Removed the empty app icon set. Yonder Remote keeps the same light and dark icons from Icon Composer.
 - The README now shows the light or dark Yonder Remote icon to match your GitHub theme.
 - Centred the pair of windows in both the light and dark app icons.
 - Yonder Remote now shows two overlapping windows and a sunset on the Home Screen. The dark icon uses brighter window frames against a navy background.
