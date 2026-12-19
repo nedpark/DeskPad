@@ -3,8 +3,8 @@
 Run without a remote connection:
 
 ```sh
-swiftc -swift-version 6 DeskPad/AppleHPSessionLifecycle.swift Tests/HPLifecycle/Harness.swift -o /tmp/deskpad-hp-lifecycle-test
-/tmp/deskpad-hp-lifecycle-test
+swiftc -swift-version 6 Yonder/AppleHPSessionLifecycle.swift Tests/HPLifecycle/Harness.swift -o /tmp/yonder-hp-lifecycle-test
+/tmp/yonder-hp-lifecycle-test
 ```
 
 Covers startup timeout, presentation cancelling the timeout, terminal-session
@@ -43,8 +43,8 @@ protocol facts, using no copied implementation. No live-host test was performed.
 ## Mirror-only bootstrap
 
 ```sh
-swiftc -swift-version 6 DeskPad/AppleHPMirrorHandshake.swift Tests/HPLifecycle/MirrorHarness.swift -o /tmp/deskpad-hp-mirror-test
-/tmp/deskpad-hp-mirror-test
+swiftc -swift-version 6 Yonder/AppleHPMirrorHandshake.swift Tests/HPLifecycle/MirrorHarness.swift -o /tmp/yonder-hp-mirror-test
+/tmp/yonder-hp-mirror-test
 ```
 
 ClientInit 0xC1 is used by both mirror and curtain sessions. The reference's
@@ -77,8 +77,8 @@ from password deletion. Password presence is not consent to trust an unseen key.
 ## Server pin helper
 
 ```sh
-swiftc -swift-version 6 DeskPad/AppleHPServerTrust.swift Tests/HPLifecycle/TrustHarness.swift -o /tmp/deskpad-hp-trust-test
-/tmp/deskpad-hp-trust-test
+swiftc -swift-version 6 Yonder/AppleHPServerTrust.swift Tests/HPLifecycle/TrustHarness.swift -o /tmp/yonder-hp-trust-test
+/tmp/yonder-hp-trust-test
 ```
 
 `AppleHPServerTrust.inspect(der:host:port:)` returns `.trusted` or

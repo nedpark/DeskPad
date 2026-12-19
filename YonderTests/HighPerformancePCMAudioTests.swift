@@ -1,7 +1,7 @@
 import Testing
 import AVFoundation
 import CoreMedia
-@testable import DeskPad
+@testable import Yonder
 
 @MainActor struct HighPerformancePCMAudioTests {
     @Test func nativeAACToPCMWithGapRendersOnSharedClock() async throws {

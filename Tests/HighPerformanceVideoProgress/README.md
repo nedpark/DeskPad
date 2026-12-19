@@ -3,7 +3,7 @@
 Run from the repository root:
 
 ```sh
-swiftc -D DEBUG -parse-as-library DeskPad/AppleHPVideoProgressWatchdog.swift Tests/HighPerformanceVideoProgress/Harness.swift -o /tmp/hp-video-progress
+swiftc -D DEBUG -parse-as-library Yonder/AppleHPVideoProgressWatchdog.swift Tests/HighPerformanceVideoProgress/Harness.swift -o /tmp/hp-video-progress
 /tmp/hp-video-progress
 ```
 

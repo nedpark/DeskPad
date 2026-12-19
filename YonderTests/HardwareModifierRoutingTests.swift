@@ -1,6 +1,6 @@
 import XCTest
 import UIKit
-@testable import DeskPad
+@testable import Yonder
 
 @MainActor final class HardwareModifierRoutingTests: XCTestCase {
     func testShiftEdgesReachUIKitWhileRemoteSelectionRemainsIntact() {

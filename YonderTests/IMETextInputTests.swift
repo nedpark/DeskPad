@@ -1,6 +1,6 @@
 import Testing
 import UIKit
-@testable import DeskPad
+@testable import Yonder
 
 /// Exercises UIKit's public text-input surface and the events leaving the view.
 /// It does not simulate an iPad keyboard, a VNC connection, or a Mac input method.

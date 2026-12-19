@@ -1,8 +1,8 @@
 # Native HP pointer envelope
 
 ```sh
-swiftc -swift-version 6 DeskPad/HighPerformance/AppleHPRecordCipher.swift Tests/HighPerformancePointer/Harness.swift -o /tmp/deskpad-hp-pointer-test
-/tmp/deskpad-hp-pointer-test
+swiftc -swift-version 6 Yonder/HighPerformance/AppleHPRecordCipher.swift Tests/HighPerformancePointer/Harness.swift -o /tmp/yonder-hp-pointer-test
+/tmp/yonder-hp-pointer-test
 ```
 
 Wire facts: HP pointers use inner type0x10 plus one AES-128-ECB block, followed

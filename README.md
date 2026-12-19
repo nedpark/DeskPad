@@ -33,7 +33,7 @@ Yonder Remote does not provide TLS or transport encryption for ordinary RFB sess
 
 Clipboard support is limited to classic RFB Latin-1 text; extended Unicode clipboard encoding is not negotiated. Keyboard text is subject to RFB keysym and server limitations. Available pointer and gesture behavior depends on the device and input source.
 
-The Apple-specific high-performance media code in `DeskPad/HighPerformance/` is experimental and not a release-ready or generally supported feature. Visible playback, synchronized audio/video, reliable teardown, and display restoration have not been verified. Do not rely on this path for normal connections.
+The Apple-specific high-performance media code in `Yonder/HighPerformance/` is experimental and not a release-ready or generally supported feature. Visible playback, synchronized audio/video, reliable teardown, and display restoration have not been verified. Do not rely on this path for normal connections.
 
 ## Requirements
 
@@ -44,22 +44,22 @@ The Apple-specific high-performance media code in `DeskPad/HighPerformance/` is 
 ## Getting started
 
 1. Clone this repository.
-2. Open `DeskPad.xcodeproj` in Xcode.
+2. Open `Yonder.xcodeproj` in Xcode.
 3. Select an iPhone or iPad simulator, or a connected device.
-4. Build and run the `DeskPad` scheme.
+4. Build and run the `Yonder` scheme.
 5. Add a VNC server connection. The default port is `5900`.
 
 For test and build commands, simulator caveats, and standalone protocol harnesses, see [docs/TESTING.md](docs/TESTING.md).
 
 ## Project structure
 
-- `DeskPad/App/`: app entry point
-- `DeskPad/Connections/`: saved connection metadata, legacy migration, and Keychain credentials
-- `DeskPad/UI/`: connection list/editor, session UI, remote display, pointer, and keyboard input
-- `DeskPad/VNC/`: RFB session and input queue, framebuffer decoding, cursor support, and protocol handling
-- `DeskPad/HighPerformance/`: experimental Apple-specific media authentication, transport, decoding, and playback
-- `DeskPad/Assets.xcassets/`: app icon and accent color
-- `DeskPadTests/`: Xcode tests for remote input, rendering, and IME behavior
+- `Yonder/App/`: app entry point
+- `Yonder/Connections/`: saved connection metadata, legacy migration, and Keychain credentials
+- `Yonder/UI/`: connection list/editor, session UI, remote display, pointer, and keyboard input
+- `Yonder/VNC/`: RFB session and input queue, framebuffer decoding, cursor support, and protocol handling
+- `Yonder/HighPerformance/`: experimental Apple-specific media authentication, transport, decoding, and playback
+- `Yonder/Assets.xcassets/`: app icon and accent color
+- `YonderTests/`: Xcode tests for remote input, rendering, and IME behavior
 - `Tests/`: standalone protocol, storage, and media test harnesses
 
 ## Contributing

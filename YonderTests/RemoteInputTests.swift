@@ -1,5 +1,5 @@
 import XCTest
-@testable import DeskPad
+@testable import Yonder
 
 @MainActor
 final class RemoteInputTests: XCTestCase {

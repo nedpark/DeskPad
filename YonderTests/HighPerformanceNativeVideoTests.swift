@@ -2,7 +2,7 @@ import Testing
 import UIKit
 import Foundation
 import CoreMedia
-@testable import DeskPad
+@testable import Yonder
 
 @MainActor struct HighPerformanceNativeVideoTests {
     @Test func nativeH264ProducesDecodedOutput() async throws {

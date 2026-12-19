@@ -4,7 +4,7 @@ import Foundation
         precondition(YonderConnectionMode.restored(from: nil) == .standard)
         precondition(YonderConnectionMode.restored(from: "future-mode") == .standard)
         precondition(!YonderConnectionMode.defaultMode.usesHighPerformance)
-        let suite = "DeskPad.ConnectionModeTests." + UUID().uuidString
+        let suite = "Yonder.ConnectionModeTests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set("fullColor", forKey: "deskpadColorQuality")

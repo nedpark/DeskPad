@@ -3,7 +3,7 @@ import UIKit
 import AVFoundation
 import CoreMedia
 import AudioToolbox
-@testable import DeskPad
+@testable import Yonder
 
 /// Offline native renderer proof: no network or remote desktop is involved.
 @MainActor struct HighPerformancePlaybackTests {

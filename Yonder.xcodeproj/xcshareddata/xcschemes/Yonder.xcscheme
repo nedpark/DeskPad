@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A6C30E5B30860BB300C2075C"
-               BuildableName = "DeskPad.app"
-               BlueprintName = "DeskPad"
-               ReferencedContainer = "container:DeskPad.xcodeproj">
+               BuildableName = "Yonder.app"
+               BlueprintName = "Yonder"
+               ReferencedContainer = "container:Yonder.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -31,9 +31,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A6C30E5B30860BB300C2075C"
-            BuildableName = "DeskPad.app"
-            BlueprintName = "DeskPad"
-            ReferencedContainer = "container:DeskPad.xcodeproj">
+            BuildableName = "Yonder.app"
+            BlueprintName = "Yonder"
+            ReferencedContainer = "container:Yonder.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -42,9 +42,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "536336191C517507F66AC8BC"
-               BuildableName = "DeskPadTests.xctest"
-               BlueprintName = "DeskPadTests"
-               ReferencedContainer = "container:DeskPad.xcodeproj">
+               BuildableName = "YonderTests.xctest"
+               BlueprintName = "YonderTests"
+               ReferencedContainer = "container:Yonder.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -64,9 +64,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A6C30E5B30860BB300C2075C"
-            BuildableName = "DeskPad.app"
-            BlueprintName = "DeskPad"
-            ReferencedContainer = "container:DeskPad.xcodeproj">
+            BuildableName = "Yonder.app"
+            BlueprintName = "Yonder"
+            ReferencedContainer = "container:Yonder.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -81,9 +81,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A6C30E5B30860BB300C2075C"
-            BuildableName = "DeskPad.app"
-            BlueprintName = "DeskPad"
-            ReferencedContainer = "container:DeskPad.xcodeproj">
+            BuildableName = "Yonder.app"
+            BlueprintName = "Yonder"
+            ReferencedContainer = "container:Yonder.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
