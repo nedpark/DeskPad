@@ -8,9 +8,9 @@ The uncommitted authentication fixes and the first review document were kept on 
 
 ## PR
 
-- [#2 Safe migration of saved data](https://github.com/nedpark/DeskPad/pull/2): existing JSON and AppStorage to Keychain, recovery from interruption and failure, existing values kept, no overwriting of damaged files.
-- [#3 Connection and protocol stability](https://github.com/nedpark/DeskPad/pull/3): session isolation, cancel and shutdown, real first pixel and timeout, authentication failure, input order, explicit clipboard API, input released during resize.
-- [#4 iPad input and screen control](https://github.com/nedpark/DeskPad/pull/4): IME, Unicode, physical keyboard, viewport control, clipboard UI, error display, test target. Depends on #3 and includes its commits.
+- Upstream PR #2, safe migration of saved data: existing JSON and AppStorage to Keychain, recovery from interruption and failure, existing values kept, no overwriting of damaged files.
+- Upstream PR #3, connection and protocol stability: session isolation, cancel and shutdown, real first pixel and timeout, authentication failure, input order, explicit clipboard API, input released during resize.
+- Upstream PR #4, iPad input and screen control: IME, Unicode, physical keyboard, viewport control, clipboard UI, error display, test target. Depends on #3 and includes its commits.
 
 The remote PRs are open and weren't merged into remote main. As requested, they are integrated into local main. The earlier PR #1 wasn't closed automatically.
 
