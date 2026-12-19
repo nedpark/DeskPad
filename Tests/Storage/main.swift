@@ -28,7 +28,11 @@ enum Failure: Error { case injected, expectedFailure }
         try existingStoreImportsLegacyWithoutReplacingEdits()
         try cleanupFailureRetriesWithoutDuplicates()
         try portValidation()
-        print("Storage tests passed (11 scenarios)")
+        try previousStoreMoves()
+        try previousAndOlderStoresMigrate()
+        try unreadablePreviousStoreStaysInPlace()
+        try failedPreviousStoreMoveRetries()
+        print("Storage tests passed (15 scenarios)")
     }
 
     static func directory() throws -> URL {
@@ -44,6 +48,12 @@ enum Failure: Error { case injected, expectedFailure }
         [{"id":"\(id)","name":"Mac","host":"mac.local","port":5900,"username":"me","password":"secret"}]
         """.utf8)
     }
+    static func previousData(_ id: UUID) throws -> Data {
+        try JSONEncoder().encode([connection(id)])
+    }
+    static func previousFile(_ dir: URL) -> URL { dir.appendingPathComponent(ConnectionStore.previousFileName) }
+    static func storeFile(_ dir: URL) -> URL { dir.appendingPathComponent(ConnectionStore.fileName) }
+
     static func expectFailure(_ operation: () throws -> Void) throws {
         do { try operation() } catch { return }
         throw Failure.expectedFailure
@@ -54,7 +64,7 @@ enum Failure: Error { case injected, expectedFailure }
         let legacy = dir.appendingPathComponent("connections.json")
         let id = UUID()
         try legacyData(id).write(to: legacy)
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let credentials = MemoryCredentials()
         let store = ConnectionStore(fileURL: file, keychain: credentials)
         precondition(store.connections.count == 1, "Legacy connection should migrate")
@@ -74,7 +84,7 @@ enum Failure: Error { case injected, expectedFailure }
         let legacy = dir.appendingPathComponent("connections.json")
         let original = legacyData(UUID())
         try original.write(to: legacy)
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let credentials = MemoryCredentials()
         credentials.failWrites = true
         let failed = ConnectionStore(fileURL: file, keychain: credentials)
@@ -89,7 +99,7 @@ enum Failure: Error { case injected, expectedFailure }
     @MainActor static func defaultsMigration() throws {
         let dir = try directory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let suite = "DeskPadStorageTests.\(UUID())"
+        let suite = "YonderStorageTests.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set("mac.local", forKey: "lastHost")
@@ -98,7 +108,7 @@ enum Failure: Error { case injected, expectedFailure }
         defaults.set("old-password", forKey: "lastPassword")
         let credentials = MemoryCredentials()
         credentials.failWrites = true
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let failed = ConnectionStore(fileURL: file, keychain: credentials, defaults: defaults)
         precondition(failed.loadError != nil && defaults.string(forKey: "lastPassword") == "old-password")
         credentials.failWrites = false
@@ -111,19 +121,19 @@ enum Failure: Error { case injected, expectedFailure }
         let dir = try directory()
         defer { try? FileManager.default.removeItem(at: dir) }
         try legacyData(UUID()).write(to: dir.appendingPathComponent("connections.json"))
-        let suite = "DeskPadStorageTests.\(UUID())"
+        let suite = "YonderStorageTests.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set("second.local", forKey: "lastHost")
         defaults.set("second-secret", forKey: "lastPassword")
-        let store = ConnectionStore(fileURL: dir.appendingPathComponent("deskpad-connections.json"), keychain: MemoryCredentials(), defaults: defaults)
+        let store = ConnectionStore(fileURL: dir.appendingPathComponent("yonder-remote-connections.json"), keychain: MemoryCredentials(), defaults: defaults)
         precondition(store.connections.count == 2, "Both legacy sources must migrate")
         precondition(defaults.object(forKey: "lastPassword") == nil)
     }
     @MainActor static func corruptStoreCannotBeOverwritten() throws {
         let dir = try directory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let corrupt = Data("not JSON".utf8)
         try corrupt.write(to: file)
         let store = ConnectionStore(fileURL: file, keychain: MemoryCredentials())
@@ -137,7 +147,7 @@ enum Failure: Error { case injected, expectedFailure }
     @MainActor static func fileFailureRestoresCredentials() throws {
         let dir = try directory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let credentials = MemoryCredentials()
         let store = ConnectionStore(fileURL: file, keychain: credentials)
         let saved = connection()
@@ -157,7 +167,7 @@ enum Failure: Error { case injected, expectedFailure }
         let legacy = dir.appendingPathComponent("connections.json")
         let original = legacyData(UUID())
         try original.write(to: legacy)
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let credentials = MemoryCredentials()
         credentials.onSet = { try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false) }
         let store = ConnectionStore(fileURL: file, keychain: credentials)
@@ -172,7 +182,7 @@ enum Failure: Error { case injected, expectedFailure }
     @MainActor static func rollbackFailureIsReported() throws {
         let dir = try directory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let credentials = MemoryCredentials()
         let store = ConnectionStore(fileURL: file, keychain: credentials)
         let saved = connection()
@@ -192,7 +202,7 @@ enum Failure: Error { case injected, expectedFailure }
     @MainActor static func existingStoreImportsLegacyWithoutReplacingEdits() throws {
         let dir = try directory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let saved = connection()
         let credentials = MemoryCredentials()
         let store = ConnectionStore(fileURL: file, keychain: credentials)
@@ -209,12 +219,12 @@ enum Failure: Error { case injected, expectedFailure }
         defer { try? FileManager.default.removeItem(at: dir) }
         let legacy = dir.appendingPathComponent("connections.json")
         try legacyData(UUID()).write(to: legacy)
-        let suite = "DeskPadStorageTests.\(UUID())"
+        let suite = "YonderStorageTests.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set("second.local", forKey: "lastHost")
         defaults.set("defaults-secret", forKey: "lastPassword")
-        let file = dir.appendingPathComponent("deskpad-connections.json")
+        let file = dir.appendingPathComponent("yonder-remote-connections.json")
         let credentials = MemoryCredentials()
         let failed = ConnectionStore(fileURL: file, keychain: credentials, defaults: defaults,
             removeLegacyFile: { _ in throw Failure.injected })
@@ -226,6 +236,75 @@ enum Failure: Error { case injected, expectedFailure }
         precondition(!FileManager.default.fileExists(atPath: legacy.path))
         precondition(defaults.object(forKey: "lastPassword") == nil)
     }
+    @MainActor static func previousStoreMoves() throws {
+        let dir = try directory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let previous = previousFile(dir)
+        let file = storeFile(dir)
+        let id = UUID()
+        try previousData(id).write(to: previous)
+        let credentials = MemoryCredentials()
+        let store = ConnectionStore(fileURL: file, keychain: credentials)
+        precondition(store.connections == [connection(id)] && store.loadError == nil)
+        precondition(!FileManager.default.fileExists(atPath: previous.path))
+        precondition(FileManager.default.fileExists(atPath: file.path))
+        try store.save(connection(), newPassword: "password")
+        let reopened = ConnectionStore(fileURL: file, keychain: credentials)
+        let added = try reopened.password(for: reopened.connections.first { $0.id != id }!)
+        precondition(reopened.connections.count == 2 && added == "password")
+    }
+    @MainActor static func previousAndOlderStoresMigrate() throws {
+        let dir = try directory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let previous = previousFile(dir)
+        let file = storeFile(dir)
+        let saved = connection()
+        let legacyID = UUID()
+        try previousData(saved.id).write(to: previous)
+        try legacyData(legacyID).write(to: dir.appendingPathComponent("connections.json"))
+        let credentials = MemoryCredentials()
+        let store = ConnectionStore(fileURL: file, keychain: credentials)
+        precondition(store.connections.count == 2 && store.loadError == nil)
+        precondition(store.connections.contains { $0.id == saved.id } && store.connections.contains { $0.id == legacyID })
+        precondition(credentials.values.count == 1 && credentials.values[legacyID] == "secret")
+        precondition(!FileManager.default.fileExists(atPath: previous.path))
+        precondition(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("connections.json").path))
+        let again = ConnectionStore(fileURL: file, keychain: credentials)
+        precondition(again.connections == store.connections)
+    }
+    @MainActor static func unreadablePreviousStoreStaysInPlace() throws {
+        let dir = try directory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let previous = previousFile(dir)
+        let file = storeFile(dir)
+        let original = Data("not JSON".utf8)
+        try original.write(to: previous)
+        let store = ConnectionStore(fileURL: file, keychain: MemoryCredentials())
+        precondition(store.loadError != nil && store.connections.isEmpty)
+        try expectFailure { try store.save(connection(), newPassword: "password") }
+        let retained = try Data(contentsOf: previous)
+        precondition(retained == original && !FileManager.default.fileExists(atPath: file.path))
+    }
+    @MainActor static func failedPreviousStoreMoveRetries() throws {
+        let dir = try directory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let previous = previousFile(dir)
+        let file = storeFile(dir)
+        let id = UUID()
+        let original = try previousData(id)
+        try original.write(to: previous)
+        let credentials = MemoryCredentials()
+        let failed = ConnectionStore(fileURL: file, keychain: credentials, movePreviousStore: { _, _ in throw Failure.injected })
+        precondition(failed.loadError != nil && failed.connections.isEmpty)
+        try expectFailure { try failed.save(connection(), newPassword: "password") }
+        let retained = try Data(contentsOf: previous)
+        precondition(retained == original && !FileManager.default.fileExists(atPath: file.path))
+        let retried = ConnectionStore(fileURL: file, keychain: credentials)
+        precondition(retried.connections == [connection(id)] && retried.loadError == nil)
+        let again = ConnectionStore(fileURL: file, keychain: credentials)
+        precondition(again.connections == retried.connections && !FileManager.default.fileExists(atPath: previous.path))
+    }
+
     @MainActor static func portValidation() throws {
         for value in ["", "0", "65536", "-1", "oops", "5900.5"] {
             try expectFailure { _ = try ConnectionStore.parsePort(value) }

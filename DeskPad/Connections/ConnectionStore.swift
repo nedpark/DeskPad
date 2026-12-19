@@ -44,7 +44,7 @@ enum ConnectionStorageError: LocalizedError {
     case rollbackFailed(Error, Error)
     var errorDescription: String? {
         switch self {
-        case .unreadableStore: "Couldn't read saved connections, so they can't be changed. Restore the original file, then reopen DeskPad."
+        case .unreadableStore: "Couldn't read saved connections, so they can't be changed. Restore the original file, then reopen Yonder."
         case let .rollbackFailed(write, rollback): "Save failed: \(write.localizedDescription). Restoring credentials also failed: \(rollback.localizedDescription)"
         }
     }
@@ -60,15 +60,23 @@ final class ConnectionStore {
     private let keychain: any CredentialStorage
     private var writable = true
     private let removeLegacyFile: (URL) throws -> Void
+    private let movePreviousStore: (URL, URL) throws -> Void
+
+    nonisolated static let fileName = "yonder-remote-connections.json"
+    /// Builds before this one saved under this name. It is renamed on first launch.
+    nonisolated static let previousFileName = "deskpad-connections.json"
 
     init(fileURL: URL? = nil, keychain: (any CredentialStorage)? = nil, defaults: UserDefaults = .standard,
-         removeLegacyFile: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) {
+         removeLegacyFile: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) },
+         movePreviousStore: @escaping (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }) {
         self.fileURL = fileURL ?? FileManager.default.urls(
             for: .documentDirectory, in: .userDomainMask
-        )[0].appendingPathComponent("deskpad-connections.json")
+        )[0].appendingPathComponent(Self.fileName)
         self.keychain = keychain ?? CredentialKeychain()
         self.removeLegacyFile = removeLegacyFile
+        self.movePreviousStore = movePreviousStore
         do {
+            try adoptPreviousStore()
             if FileManager.default.fileExists(atPath: self.fileURL.path) {
                 connections = try Self.readConnections(from: self.fileURL)
             }
@@ -77,6 +85,17 @@ final class ConnectionStore {
             writable = false
             loadError = "Couldn't read saved connections: \(error.localizedDescription)"
         }
+    }
+
+    /// Carries over the connections an earlier build saved. The old file is read
+    /// before it is renamed, so an unreadable one stays in place until it is restored.
+    private func adoptPreviousStore() throws {
+        let previousURL = fileURL.deletingLastPathComponent().appendingPathComponent(Self.previousFileName)
+        guard !FileManager.default.fileExists(atPath: fileURL.path),
+              FileManager.default.fileExists(atPath: previousURL.path) else { return }
+        let saved = try Self.readConnections(from: previousURL)
+        try movePreviousStore(previousURL, fileURL)
+        connections = saved
     }
 
     private func migrateLegacy(defaults: UserDefaults) throws {

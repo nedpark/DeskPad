@@ -2,7 +2,7 @@ import Foundation
 
 /// Immutable mirror-only bootstrap. There is intentionally no display geometry,
 /// curtain switch, alternate-user login command, or SetDisplayConfiguration API.
-/// Wire profile identifiers describe protocol compatibility, not DeskPad's version.
+/// Wire profile identifiers describe protocol compatibility, not Yonder's version.
 struct AppleHPMirrorHandshake {
     enum Failure: Error { case invalidEncodings }
     let clientInit = Data([0xC1])

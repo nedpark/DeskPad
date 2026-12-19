@@ -3,6 +3,8 @@
 Changes in Yonder Remote, Shayon's fork of DeskPad. Upstream changes merged in are noted by their upstream commit. This file is fork-only and never goes into an upstream pull request.
 
 ## 2026-12-19
+
+- Yonder's name replaces DeskPad's on the connections screen, in its alerts and messages, and in the code names behind them. Saved connections now live in `yonder-remote-connections.json`. The first launch of this build moves an existing `deskpad-connections.json` to the new name and keeps every connection. If that file can't be read or moved, it is left alone and the app shows the usual error for a damaged file (fork only)
 - The app stores saved passwords under `com.shayonpal.yonder.credentials` and trusted high-performance servers under `com.shayonpal.yonder.hp-server-pins`, instead of upstream's names. Debug logs use the app's bundle ID as their subsystem. Saved passwords and server pins from earlier builds are not carried over, so enter them once more (fork only)
 - Upstream's template model, its two "Created by" headers and its five QA notes in `docs/` are gone. `docs/` now holds only `TESTING.md`, and the README no longer links to the removed notes (fork only)
 - `LICENSE` now names me as the only copyright holder

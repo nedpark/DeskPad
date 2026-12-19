@@ -1,12 +1,12 @@
 //
-//  DeskPadApp.swift
-//  DeskPad
+//  YonderApp.swift
+//  Yonder Remote
 //
 
 import SwiftUI
 
 @main
-struct DeskPadApp: App {
+struct YonderApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

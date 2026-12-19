@@ -6,7 +6,7 @@ import Darwin
 /// permanent media-connection failure. Descriptor ownership stays on one queue.
 nonisolated final class AppleHPUDPSocket: @unchecked Sendable {
     enum Failure: Error { case resolve(Int32), invalidAddress, system(Int32) }
-    private let queue = DispatchQueue(label: "DeskPad.HPUDP")
+    private let queue = DispatchQueue(label: "Yonder.HPUDP")
     private let queueKey = DispatchSpecificKey<UInt8>()
     private var descriptor: Int32
     private var peer: sockaddr_in

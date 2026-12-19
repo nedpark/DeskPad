@@ -1,18 +1,18 @@
 import Foundation
 @main struct ConnectionModeHarness {
     static func main() {
-        precondition(DeskPadConnectionMode.restored(from: nil) == .standard)
-        precondition(DeskPadConnectionMode.restored(from: "future-mode") == .standard)
-        precondition(!DeskPadConnectionMode.defaultMode.usesHighPerformance)
+        precondition(YonderConnectionMode.restored(from: nil) == .standard)
+        precondition(YonderConnectionMode.restored(from: "future-mode") == .standard)
+        precondition(!YonderConnectionMode.defaultMode.usesHighPerformance)
         let suite = "DeskPad.ConnectionModeTests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set("fullColor", forKey: "deskpadColorQuality")
-        defaults.set(DeskPadConnectionMode.highPerformanceExperimental.rawValue,
-                     forKey: DeskPadConnectionMode.storageKey)
+        defaults.set(YonderConnectionMode.highPerformanceExperimental.rawValue,
+                     forKey: YonderConnectionMode.storageKey)
         let fresh = UserDefaults(suiteName: suite)!
-        precondition(DeskPadConnectionMode.restored(from: fresh.string(forKey: DeskPadConnectionMode.storageKey)).usesHighPerformance)
-        defaults.set(DeskPadConnectionMode.standard.rawValue, forKey: DeskPadConnectionMode.storageKey)
+        precondition(YonderConnectionMode.restored(from: fresh.string(forKey: YonderConnectionMode.storageKey)).usesHighPerformance)
+        defaults.set(YonderConnectionMode.standard.rawValue, forKey: YonderConnectionMode.storageKey)
         precondition(defaults.string(forKey: "deskpadColorQuality") == "fullColor")
         print("Connection mode defaults, explicit persisted opt-in and color preference isolation passed")
     }

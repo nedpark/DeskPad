@@ -109,7 +109,7 @@ final class VNCSessionModel {
             }
             guard approved else {
                 await hpServerTrust.cancel(challenge)
-                throw NSError(domain: "DeskPad.ServerTrust", code: 1,
+                throw NSError(domain: "Yonder.ServerTrust", code: 1,
                     userInfo: [NSLocalizedDescriptionKey: "You didn't confirm trust for this Mac, so the connection was canceled."])
             }
             try await hpServerTrust.approve(challenge)
@@ -149,7 +149,7 @@ final class VNCSessionModel {
         let connection: SavedConnection
         let password: String?
         let quality: VNCColorQuality
-        let mode: DeskPadConnectionMode
+        let mode: YonderConnectionMode
     }
     private var intent: Intent?
     private var recovery = SessionRecoveryPolicy()
@@ -185,7 +185,7 @@ final class VNCSessionModel {
         guard intent != nil, backgroundTask == .invalid else { return }
         lifecycleLog("background grace started")
         let token = recovery.generation
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "DeskPad session grace") { [weak self] in
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Yonder session grace") { [weak self] in
             Task { @MainActor in
                 guard let self, self.recovery.generation == token, !self.recovery.foreground else { return }
                 self.pauseSession()
@@ -254,14 +254,14 @@ final class VNCSessionModel {
         }
     }
 
-    func connect(to savedConnection: SavedConnection, password: String? = nil, colorQuality: VNCColorQuality = .fullColor, connectionMode: DeskPadConnectionMode = .standard) {
+    func connect(to savedConnection: SavedConnection, password: String? = nil, colorQuality: VNCColorQuality = .fullColor, connectionMode: YonderConnectionMode = .standard) {
         disconnect()
         recovery = SessionRecoveryPolicy()
         intent = Intent(connection: savedConnection, password: password, quality: colorQuality, mode: connectionMode)
         scheduleResume(delay: 0, attempt: 0)
     }
 
-    private func startAttempt(to savedConnection: SavedConnection, password: String?, colorQuality: VNCColorQuality, connectionMode: DeskPadConnectionMode) {
+    private func startAttempt(to savedConnection: SavedConnection, password: String?, colorQuality: VNCColorQuality, connectionMode: YonderConnectionMode) {
         let generation = self.generation
         let client = RFBClient(
             host: savedConnection.host,
@@ -563,7 +563,7 @@ private actor RFBClient {
             case .invalidServerMessage(let message): return "Invalid RFB response: \(message)"
             case .unsupportedSecurity(let types):
                 let offered = types.map(String.init).joined(separator: ", ")
-                return "The server only offers VNC security types DeskPad doesn't support (types: \(offered)). DeskPad supports Apple Screen Sharing (type 30) and standard VNC authentication (types 1 and 2)."
+                return "The server only offers VNC security types Yonder doesn't support (types: \(offered)). Yonder supports Apple Screen Sharing (type 30) and standard VNC authentication (types 1 and 2)."
             case .passwordRequired:
                 return "This VNC server needs a password. Enter it in the connection settings."
             case .usernameRequired:
@@ -603,7 +603,7 @@ private actor RFBClient {
     private var hasFrame = false
     private var firstFrameTimeout: Task<Void, Never>?
     private var hpFirstFrameExpired = false
-    private let queue = DispatchQueue(label: "DeskPad.RFBTransport")
+    private let queue = DispatchQueue(label: "Yonder.RFBTransport")
     private var connection: NWConnection?
     private var pixels = Data()
     private var publishedFrame = false
@@ -612,7 +612,7 @@ private actor RFBClient {
     private let maximumPixels = RFBFramebufferLimits.maximumPixels
     private let responseTimeout: DispatchTimeInterval = .seconds(20)
 
-    init(host: String, port: UInt16, username: String, password: String?, pixelFormat: RFBPixelFormat, connectionMode: DeskPadConnectionMode = .standard, model: VNCSessionModel, generation: UUID) {
+    init(host: String, port: UInt16, username: String, password: String?, pixelFormat: RFBPixelFormat, connectionMode: YonderConnectionMode = .standard, model: VNCSessionModel, generation: UUID) {
         self.host = host
         self.port = port
         self.username = username

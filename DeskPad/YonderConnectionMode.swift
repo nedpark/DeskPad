@@ -2,7 +2,7 @@ import Foundation
 
 /// Independent of VNCColorQuality: selecting HP never overwrites the user's
 /// lossless/low-latency preference for the standard connection path.
-enum DeskPadConnectionMode: String, CaseIterable, Identifiable, Sendable {
+enum YonderConnectionMode: String, CaseIterable, Identifiable, Sendable {
     case standard
     case highPerformanceExperimental
 

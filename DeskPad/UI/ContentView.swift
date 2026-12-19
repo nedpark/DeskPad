@@ -3,7 +3,7 @@ import UIKit
 import Observation
 
 struct ContentView: View {
-    @AppStorage(DeskPadConnectionMode.storageKey) private var storedConnectionMode = DeskPadConnectionMode.standard.rawValue
+    @AppStorage(YonderConnectionMode.storageKey) private var storedConnectionMode = YonderConnectionMode.standard.rawValue
     @AppStorage("deskpadColorQuality") private var colorQuality = VNCColorQuality.lowLatency
     @AppStorage("deskpadScrollSensitivity") private var scrollSensitivity = RemoteScrollSensitivity.double
     @State private var store = ConnectionStore()
@@ -53,13 +53,13 @@ struct ContentView: View {
                     .listStyle(.insetGrouped)
                 }
             }
-            .navigationTitle("DeskPad")
+            .navigationTitle("Yonder")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         ConnectionModeSettings()
                             ColorQualityPicker(selection: $colorQuality)
-                                .disabled(DeskPadConnectionMode.restored(from: storedConnectionMode).usesHighPerformance)
+                                .disabled(YonderConnectionMode.restored(from: storedConnectionMode).usesHighPerformance)
                         Divider()
                         ScrollSensitivityPicker(selection: $scrollSensitivity)
                     } label: {
@@ -105,7 +105,7 @@ struct ContentView: View {
             }
             .alert(item: $message) { item in
                 Alert(
-                    title: Text("DeskPad"),
+                    title: Text("Yonder"),
                     message: Text(item.text),
                     dismissButton: .default(Text("OK"))
                 )
@@ -215,7 +215,7 @@ private struct ConnectionEditor: View {
                 }
             }
             .alert(item: $message) { item in
-                Alert(title: Text("DeskPad"), message: Text(item.text), dismissButton: .default(Text("OK")))
+                Alert(title: Text("Yonder"), message: Text(item.text), dismissButton: .default(Text("OK")))
             }
             .task {
                 guard let connection else { return }
@@ -254,7 +254,7 @@ private struct ConnectionEditor: View {
 }
 
 private struct SessionView: View {
-    @AppStorage(DeskPadConnectionMode.storageKey) private var storedConnectionMode = DeskPadConnectionMode.standard.rawValue
+    @AppStorage(YonderConnectionMode.storageKey) private var storedConnectionMode = YonderConnectionMode.standard.rawValue
     @AppStorage("deskpadColorQuality") private var colorQuality = VNCColorQuality.lowLatency
     @AppStorage("deskpadScrollSensitivity") private var scrollSensitivity = RemoteScrollSensitivity.double
     @Environment(\.dismiss) private var dismiss
@@ -360,9 +360,9 @@ private struct SessionView: View {
                         Menu {
                             ConnectionModeSettings()
                             ColorQualityPicker(selection: $colorQuality)
-                                .disabled(DeskPadConnectionMode.restored(from: storedConnectionMode).usesHighPerformance)
+                                .disabled(YonderConnectionMode.restored(from: storedConnectionMode).usesHighPerformance)
                             if session.usingCompatibleColor {
-                                Text("DeskPad detected a black screen and switched to compatible color. This can use more data.")
+                                Text("Yonder detected a black screen and switched to compatible color. This can use more data.")
                             }
                             Text("Changing the mode reconnects.")
                             Divider()
@@ -417,7 +417,7 @@ private struct SessionView: View {
                 }
             }
             .alert(item: $warning) { item in
-                Alert(title: Text("DeskPad"), message: Text(item.text), dismissButton: .default(Text("OK")))
+                Alert(title: Text("Yonder"), message: Text(item.text), dismissButton: .default(Text("OK")))
             }
             .alert("Trust This Mac?", isPresented: Binding(
                 get: { session.hpTrustChallenge != nil },
@@ -451,7 +451,7 @@ private struct SessionView: View {
         case .connecting, .handshaking, .authenticating, .initializing: "Waiting for the server to respond."
         case .connected: "Waiting for the first screen update."
         case .disconnected: "Disconnected."
-        case .paused: "DeskPad reconnects when you come back to the app. Tap Close to cancel."
+        case .paused: "Yonder reconnects when you come back to the app. Tap Close to cancel."
         case .reconnecting: "Restoring the network connection. Tap Close to cancel."
         }
     }
