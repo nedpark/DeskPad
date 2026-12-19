@@ -4,7 +4,7 @@ Changes in Shayon's fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad
 
 ## 2026-12-19
 
-- Minimum iOS and iPadOS raised to 27.3, built with Xcode 27.3 (fork only; upstream still targets 26.0)
+- Minimum iOS and iPadOS raised to 27.3, built with Xcode 27.3, and the README updated to match (fork only; upstream still targets 26.0)
 
 ## 2026-12-18
 

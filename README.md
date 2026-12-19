@@ -41,8 +41,8 @@ The Apple-specific high-performance media code in `DeskPad/HighPerformance/` is 
 
 ## Requirements
 
-- Xcode 27 or later
-- iOS/iPadOS 27.0 or later (the current Xcode project deployment target)
+- Xcode 27.3 or later
+- iOS/iPadOS 27.3 or later (the current Xcode project deployment target)
 - iPhone or iPad
 
 ## Getting started

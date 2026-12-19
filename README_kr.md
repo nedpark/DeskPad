@@ -31,8 +31,8 @@ DeskPad는 일반 RFB 세션에 TLS 또는 전송 암호화를 제공하지 않�
 
 ## 요구 사항
 
-- Xcode 27 이상
-- iOS/iPadOS 27.0 이상(현재 Xcode 프로젝트의 최소 배포 대상)
+- Xcode 27.3 이상
+- iOS/iPadOS 27.3 이상(현재 Xcode 프로젝트의 최소 배포 대상)
 - iPhone 또는 iPad
 
 ## 시작하기
