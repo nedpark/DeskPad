@@ -2,8 +2,6 @@
 //  DeskPadApp.swift
 //  DeskPad
 //
-//  Created by Ned Park on 10/19/26.
-//
 
 import SwiftUI
 

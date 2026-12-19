@@ -41,7 +41,7 @@ nonisolated final class AppleHPDebugMediaLoss: @unchecked Sendable {
     private var began: Double?
     private var loggedStart = false
     private var loggedEnd = false
-    private let logger = Logger(subsystem: "kr.co.codegrove.DeskPad", category: "HPDebugMediaLoss")
+    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.shayonpal.yonder", category: "HPDebugMediaLoss")
 
     init(arguments: [String]) {
         func value(_ prefix: String) -> Double? {

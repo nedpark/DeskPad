@@ -9,7 +9,7 @@ protocol AppleHPServerPinStore: Sendable {
 }
 
 struct AppleHPServerKeychain: AppleHPServerPinStore {
-    private let service = "com.africastart.DeskPad.hp-server-pins"
+    private let service = "com.shayonpal.yonder.hp-server-pins"
     private func query(_ account: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service, kSecAttrAccount as String: account]

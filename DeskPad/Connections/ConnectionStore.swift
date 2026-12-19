@@ -238,7 +238,7 @@ final class ConnectionStore {
 }
 
 struct CredentialKeychain: CredentialStorage {
-    private let service = "com.africastart.DeskPad.credentials"
+    private let service = "com.shayonpal.yonder.credentials"
 
     func password(for id: UUID) throws -> String? {
         var query = baseQuery(for: id)

@@ -3,7 +3,10 @@
 Changes in Yonder Remote, Shayon's fork of DeskPad. Upstream changes merged in are noted by their upstream commit. This file is fork-only and never goes into an upstream pull request.
 
 ## 2026-12-19
-
+- The app stores saved passwords under `com.shayonpal.yonder.credentials` and trusted high-performance servers under `com.shayonpal.yonder.hp-server-pins`, instead of upstream's names. Debug logs use the app's bundle ID as their subsystem. Saved passwords and server pins from earlier builds are not carried over, so enter them once more (fork only)
+- Upstream's template model, its two "Created by" headers and its five QA notes in `docs/` are gone. `docs/` now holds only `TESTING.md`, and the README no longer links to the removed notes (fork only)
+- `LICENSE` now names me as the only copyright holder
+- `docs/TESTING.md` now describes the fork's own setup: the iOS 27.3 simulator runtime, how to find a simulator ID, and the debug launch arguments for testing lost high-performance video. Upstream's temporary deployment-target workaround is gone
 - Removed the empty app icon set. Yonder Remote keeps the same light and dark icons from Icon Composer.
 - The README now shows the light or dark Yonder Remote icon to match your GitHub theme.
 - Centred the pair of windows in both the light and dark app icons.
