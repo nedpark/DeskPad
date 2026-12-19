@@ -1,37 +1,38 @@
 {
-  "fill" : {
-    "linear-gradient" : [
-      "extended-srgb:0.38039,0.33333,0.96078,1.00000",
-      "extended-srgb:0.38039,0.33333,0.96078,1.00000"
-    ],
-    "orientation" : {
-      "start" : {
-        "x" : 0.5,
-        "y" : 1
-      },
-      "stop" : {
-        "x" : 0.5,
-        "y" : 0.3
-      }
-    }
-  },
+  "fill-specializations" : [
+    { "value" : { "solid" : "extended-srgb:0.00392,0.32157,0.40000,1.00000" } },
+    { "appearance" : "dark", "value" : { "solid" : "extended-srgb:0.01961,0.07059,0.14902,1.00000" } }
+  ],
   "groups" : [
     {
       "layers" : [
         {
           "glass" : false,
-          "image-name" : "App Icons.001 2.png",
-          "name" : "App Icons.001 2"
+          "image-name-specializations" : [
+            { "value" : "front-light.svg" },
+            { "appearance" : "dark", "value" : "front-dark.svg" }
+          ],
+          "name" : "Sunset window"
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
-      },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
-      }
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "specular" : false,
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name-specializations" : [
+            { "value" : "rear-light.svg" },
+            { "appearance" : "dark", "value" : "rear-dark.svg" }
+          ],
+          "name" : "Rear window"
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.35 },
+      "specular" : false,
+      "translucency" : { "enabled" : false, "value" : 0.5 }
     }
   ],
   "supported-platforms" : {
