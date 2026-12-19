@@ -43,8 +43,8 @@ XCursor updates without republishing the framebuffer, and disconnect cleanup.
 The decoder fixture can be run separately:
 
 ```sh
-swiftc -parse-as-library DeskPad/VNC/RFBZRLEDecoder.swift DeskPad/VNC/RFBCursorShape.swift Tests/Session/CursorHarness.swift -o /tmp/deskpad-cursor-tests
-/tmp/deskpad-cursor-tests
+swiftc -parse-as-library Yonder/VNC/RFBZRLEDecoder.swift Yonder/VNC/RFBCursorShape.swift Tests/Session/CursorHarness.swift -o /tmp/yonder-cursor-tests
+/tmp/yonder-cursor-tests
 ```
 
 Cursor formats follow https://github.com/rfbproto/rfbproto/blob/master/rfbproto.rst

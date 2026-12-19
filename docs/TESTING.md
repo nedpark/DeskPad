@@ -1,6 +1,6 @@
 # Local verification
 
-Yonder Remote is built from the upstream project's Xcode files, so the project file (`DeskPad.xcodeproj`), the app scheme (`DeskPad`), the test target (`DeskPadTests`) and the built app (`DeskPad.app`) keep that name. The commands below use them as they are. The test sources sit in the repository-root `DeskPadTests` folder, outside the app's source group.
+The project file is `Yonder.xcodeproj`, the app scheme is `Yonder`, the test target is `YonderTests` and the built app is `Yonder.app`. The test sources sit in the repository-root `YonderTests` folder, outside the app's source group.
 
 The app requires iOS or iPadOS 27.3 or later, so build and run the tests with the iOS 27.3 simulator runtime. To find an iPad simulator's ID:
 
@@ -11,7 +11,7 @@ xcrun simctl list devices available
 ## Unit tests
 
 ```sh
-xcodebuild test -project DeskPad.xcodeproj -scheme DeskPad \
+xcodebuild test -project Yonder.xcodeproj -scheme Yonder \
   -destination 'platform=iOS Simulator,id=<IPAD_SIMULATOR_UDID>' \
   -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
 ```
@@ -21,7 +21,7 @@ The suite covers remote input, large-desktop rendering, hardware modifier routin
 ## Release build
 
 ```sh
-xcodebuild build -project DeskPad.xcodeproj -scheme DeskPad \
+xcodebuild build -project Yonder.xcodeproj -scheme Yonder \
   -configuration Release -destination 'generic/platform=iOS' \
   CODE_SIGNING_ALLOWED=NO
 ```
@@ -45,12 +45,12 @@ The unsigned simulator test command above suits the isolated test suite, but it 
 For a live check, build and install the signed simulator product:
 
 ```sh
-xcodebuild build -project DeskPad.xcodeproj -scheme DeskPad \
+xcodebuild build -project Yonder.xcodeproj -scheme Yonder \
   -configuration Debug -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build/LiveSimulator \
   CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
 xcrun simctl install <IPAD_SIMULATOR_UDID> \
-  build/LiveSimulator/Build/Products/Debug-iphonesimulator/DeskPad.app
+  build/LiveSimulator/Build/Products/Debug-iphonesimulator/Yonder.app
 xcrun simctl launch <IPAD_SIMULATOR_UDID> com.shayonpal.yonder.dev
 ```
 

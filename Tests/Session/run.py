@@ -2,8 +2,8 @@
 """Standalone real TCP RFB regression suite; no simulator or test target needed."""
 import pathlib, socket, struct, subprocess, sys, tempfile, threading, time, zlib
 root = pathlib.Path(__file__).resolve().parents[2]
-binary = pathlib.Path(tempfile.mkdtemp(prefix='deskpad-session-')) / 'session-tests'
-subprocess.run(['swiftc', '-parse-as-library', str(root/'DeskPad/Connections/ConnectionStore.swift'), str(root/'DeskPad/VNC/VNCSession.swift'), str(root/'DeskPad/VNC/RFBCursorShape.swift'), str(root/'DeskPad/VNC/RFBInputQueue.swift'), str(root/'DeskPad/VNC/RFBZRLEDecoder.swift'), str(root/'Tests/Session/Harness.swift'), '-o', str(binary)], check=True)
+binary = pathlib.Path(tempfile.mkdtemp(prefix='yonder-session-')) / 'session-tests'
+subprocess.run(['swiftc', '-parse-as-library', str(root/'Yonder/Connections/ConnectionStore.swift'), str(root/'Yonder/VNC/VNCSession.swift'), str(root/'Yonder/VNC/RFBCursorShape.swift'), str(root/'Yonder/VNC/RFBInputQueue.swift'), str(root/'Yonder/VNC/RFBZRLEDecoder.swift'), str(root/'Tests/Session/Harness.swift'), '-o', str(binary)], check=True)
 def exact(c,n):
     out=b''
     while len(out)<n:

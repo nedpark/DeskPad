@@ -1,8 +1,8 @@
 # Decoupled video ingress
 
 ```sh
-swiftc -swift-version 6 DeskPad/AppleHPVideoDeliveryQueue.swift Tests/HighPerformanceDelivery/Harness.swift -o /tmp/deskpad-hp-delivery-test
-/tmp/deskpad-hp-delivery-test
+swiftc -swift-version 6 Yonder/AppleHPVideoDeliveryQueue.swift Tests/HighPerformanceDelivery/Harness.swift -o /tmp/yonder-hp-delivery-test
+/tmp/yonder-hp-delivery-test
 ```
 
 The fixture suspends a decoder callback indefinitely and verifies that ingress

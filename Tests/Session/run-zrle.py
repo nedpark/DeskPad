@@ -2,7 +2,7 @@
 """Independent Python zlib fixtures exercise every ZRLE tile mode and invalid bounds."""
 import base64, hashlib, json, pathlib, random, subprocess, sys, tempfile, zlib
 root=pathlib.Path(__file__).resolve().parents[2]
-work=pathlib.Path(tempfile.mkdtemp(prefix='deskpad-zrle-'))
+work=pathlib.Path(tempfile.mkdtemp(prefix='yonder-zrle-'))
 cases=[]
 def b64(value): return base64.b64encode(value).decode()
 def rgba(pixels): return b''.join(bytes([p[2],p[1],p[0],255]) for p in pixels)
@@ -112,5 +112,5 @@ cases.append(dict(name='6K-noisy-raw-tiles',rectangles=[dict(width=w,height=h,co
 del encoded,expected,payload
 fixture=work/'fixtures.json'; fixture.write_text(json.dumps(cases))
 binary=work/'zrle-tests'
-subprocess.run(['swiftc']+([] if '--debug' in sys.argv else ['-O'])+['-parse-as-library',str(root/'DeskPad/VNC/RFBZRLEDecoder.swift'),str(root/'Tests/Session/ZRLEHarness.swift'),'-o',str(binary)],check=True)
+subprocess.run(['swiftc']+([] if '--debug' in sys.argv else ['-O'])+['-parse-as-library',str(root/'Yonder/VNC/RFBZRLEDecoder.swift'),str(root/'Tests/Session/ZRLEHarness.swift'),'-o',str(binary)],check=True)
 subprocess.run([str(binary),str(fixture)],check=True,timeout=60)

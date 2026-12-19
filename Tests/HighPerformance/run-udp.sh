@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../.."
-binary=$(mktemp -t deskpad-hp-udp)
+binary=$(mktemp -t yonder-hp-udp)
 trap 'rm -f "$binary"' EXIT
-swiftc -parse-as-library -warnings-as-errors DeskPad/HighPerformance/AppleHPUDPSocket.swift Tests/HighPerformance/UDPSocketHarness.swift -o "$binary"
+swiftc -parse-as-library -warnings-as-errors Yonder/HighPerformance/AppleHPUDPSocket.swift Tests/HighPerformance/UDPSocketHarness.swift -o "$binary"
 "$binary"
