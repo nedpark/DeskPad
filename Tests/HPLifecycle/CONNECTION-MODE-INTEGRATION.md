@@ -1,7 +1,7 @@
 # Persisted HP opt-in integration
 
 `DeskPadConnectionMode` is independent of `VNCColorQuality`. `ConnectionModeSettings`
-is a ready SwiftUI picker with AppStorage persistence and Korean explanatory text.
+is a ready SwiftUI picker with AppStorage persistence and English explanatory text.
 No screen connections are opened by the component. Standard mode remains default;
 unknown stored values select standard mode. Existing quality preferences survive.
 

@@ -19,7 +19,7 @@ import CommonCrypto
         for response in [Data(), Data([1,0,0,0,0,2,1,0]), Data([1,0,0,0,0,1,1,1])] {
             await assertThrows(.malformedResponse) { _ = try AppleHPAuthentication.publicKeyDER(response) }
         }
-        for credential in [String(repeating: "a", count: 64), "a\0b", String(repeating: "한", count: 22)] {
+        for credential in [String(repeating: "a", count: 64), "a\0b", String(repeating: "日", count: 22)] {
             await assertThrows(.invalidCredential) {
                 _ = try await AppleHPAuthentication.authenticate(username: credential, password: "x", read: { _ in fatalError() }, write: { _ in fatalError() }, verifyKey: { _ in fatalError() })
             }
@@ -39,7 +39,7 @@ import CommonCrypto
         var reads = [prefix, response, Data(repeating: 0, count: 8)]
         var writes: [Data] = []
         var verified = false
-        let secret = try await AppleHPAuthentication.authenticate(username: String(repeating: "u", count: 63), password: "한글", read: { count in
+        let secret = try await AppleHPAuthentication.authenticate(username: String(repeating: "u", count: 63), password: "日本", read: { count in
             let next = reads.removeFirst(); precondition(next.count == count); return next
         }, write: { writes.append($0) }, verifyKey: { key in precondition(key == spki); verified = true })
         precondition(verified && reads.isEmpty && writes.count == 2)
@@ -56,7 +56,7 @@ import CommonCrypto
         } } }
         precondition(status == kCCSuccess && written == 128)
         precondition(plain.prefix(64) == Data(String(repeating: "u", count: 63).utf8) + Data([0]))
-        precondition(plain[64..<71] == Data("한글".utf8) + Data([0]))
+        precondition(plain[64..<71] == Data("日本".utf8) + Data([0]))
         reads = [prefix, response, Data([0,0,0,0,0,0,0,1])]
         await assertThrows(.rejected(1)) {
             _ = try await AppleHPAuthentication.authenticate(username: "x", password: "y", read: { _ in reads.removeFirst() }, write: { _ in }, verifyKey: { _ in })

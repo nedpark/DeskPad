@@ -1,31 +1,31 @@
-# DeskPad 수정 및 통합 기록 — 2026-10-19
+# DeskPad fixes and integration record, 2026-10-19
 
-## 기준과 보존
+## Baseline and what was kept
 
-점검 당시 로컬 HEAD는 `cca257c`였으나, 원격 main에는 앱 구조를 전면 교체한 `1467afa`가 있었다. 최신 upstream 구조를 기준으로 세 수정 브랜치를 만들고 기존 IME·인증 요구사항을 새 구조에 반영했다. 이전 구현 전체를 되살리면 최신 구조와 중복되므로, 로컬 과거 이력은 새 구조를 유지하는 병합으로 연결했다.
+At review time, local HEAD was `cca257c`, but remote main had `1467afa`, which replaced the whole app structure. Three fix branches were cut from the latest upstream structure, and the existing IME and authentication requirements were carried over to it. Bringing back the whole earlier implementation would have duplicated the new structure, so the local history was joined with a merge that keeps the new structure.
 
-기존 미커밋 인증 수정과 최초 점검 문서는 `codex/preserve-local-auth-20261019` (`7ba99b0`)에 보존했다. 이후 같은 폴더에 추가된 인증 수정도 `codex/preserve-local-auth-latest-20261019` (`4fa4445`)에 따로 보존했다. 원본 코드가 필요하면 이 브랜치에서 확인할 수 있다. 두 선택의 비용은 구형 구현에만 있던 동작을 새 구조에 별도로 포팅해야 한다는 점이며, IME 회귀 테스트와 인증 wire-format 테스트로 핵심 동작을 검증했다.
+The uncommitted authentication fixes and the first review document were kept on `codex/preserve-local-auth-20261019` (`7ba99b0`). Authentication fixes added to the same folder later were kept separately on `codex/preserve-local-auth-latest-20261019` (`4fa4445`). The original code can be checked on these branches. The cost of both choices is that behavior found only in the old implementation has to be ported to the new structure on its own. IME regression tests and authentication wire-format tests verified the core behavior.
 
 ## PR
 
-- [#2 저장 정보의 안전한 마이그레이션](https://github.com/nedpark/DeskPad/pull/2): 기존 JSON/AppStorage → Keychain, 중단/실패 복구, 기존 값 보존, 손상 파일 덮어쓰기 방지.
-- [#3 연결 및 프로토콜 안정화](https://github.com/nedpark/DeskPad/pull/3): 세션 격리, 취소/종료, 실제 첫 픽셀과 timeout, 인증 실패, 입력 순서, 명시적 clipboard API, resize 중 입력 해제.
-- [#4 iPad 입력과 화면 조작](https://github.com/nedpark/DeskPad/pull/4): IME·Unicode·물리 키보드, viewport 조작, 클립보드 UI, 오류 표시, 테스트 타깃. #3에 의존하며 해당 커밋을 포함한다.
+- [#2 Safe migration of saved data](https://github.com/nedpark/DeskPad/pull/2): existing JSON and AppStorage to Keychain, recovery from interruption and failure, existing values kept, no overwriting of damaged files.
+- [#3 Connection and protocol stability](https://github.com/nedpark/DeskPad/pull/3): session isolation, cancel and shutdown, real first pixel and timeout, authentication failure, input order, explicit clipboard API, input released during resize.
+- [#4 iPad input and screen control](https://github.com/nedpark/DeskPad/pull/4): IME, Unicode, physical keyboard, viewport control, clipboard UI, error display, test target. Depends on #3 and includes its commits.
 
-원격 PR은 열린 상태이며 원격 main에는 병합하지 않았다. 요청에 따라 로컬 main에 통합한다. 기존 PR #1은 자동 종료하지 않았다.
+The remote PRs are open and weren't merged into remote main. As requested, they are integrated into local main. The earlier PR #1 wasn't closed automatically.
 
-## 검증과 제한
+## Verification and limits
 
-- 저장소 실패 복구 시나리오 11개.
-- 실제 loopback TCP 세션 시나리오 12개: 인증, 취소/재접속, 실제 첫 프레임, 잘못된 좌표, deadline, clipboard, 순서 보장, resize 중 해제.
-- UIKit 입력 16케이스: XCTest 5개와 파라미터 확장 IME 11개.
-- Xcode 27.1에서 원래 iOS 27 deployment 설정의 unsigned Release 기기 빌드.
-- 설치된 시뮬레이터는 iOS 26.5라 UIKit 테스트 때만 deployment를 임시 조정하고 복원했다.
+- 11 storage failure recovery scenarios.
+- 12 real loopback TCP session scenarios: authentication, cancel and reconnect, real first frame, invalid coordinates, deadline, clipboard, guaranteed order, release during resize.
+- 16 UIKit input cases: 5 XCTest cases and 11 parameterized IME cases.
+- Unsigned Release device build on Xcode 27.1 with the original iOS 27 deployment setting.
+- The installed simulator was iOS 26.5, so the deployment target was changed for the UIKit tests only and then restored.
 
-이 결과는 실물 iPad의 한글 IME/키보드/트랙패드, 실제 Mac 화면 공유 및 서명된 설치 패키지를 검증한 것은 아니다. 압축 인코딩, 서버 커서 모양, Unicode 확장 클립보드는 아직 지원하지 않는다. 기본 클립보드는 Latin-1/1MiB 제한을 UI에 명시한다. 고해상도 장시간 성능은 실환경 측정이 필요하다.
+These results don't cover Korean IME, keyboard or trackpad on a real iPad, a real Mac Screen Sharing session, or a signed install package. Compressed encodings, server cursor shapes and extended Unicode clipboard aren't supported yet. The UI states the basic clipboard's Latin-1 and 1 MiB limit. Long sessions at high resolution need measuring in a real setup.
 
-재현 명령은 `docs/TESTING.md`, `Tests/Storage/README.md`, `Tests/Session/README.md`에 있다.
+Commands to reproduce these checks are in `docs/TESTING.md`, `Tests/Storage/README.md` and `Tests/Session/README.md`.
 
-## 후속 실제 연결 QA
+## Follow-up live connection QA
 
-이 문서의 과거 검증 기록은 유지한다. 이후 PR #5·#6 통합 및 실제 Mac 연결에서 확인한 입력 동작, 남은 성능 문제와 보류 항목은 [2026-10-20 실제 연결 QA](LIVE-QA-2026-10-20.md)에 기록했다.
+This document's earlier verification record stays as it is. Input behavior confirmed after integrating PR #5 and #6 and connecting to a real Mac, plus the remaining performance issues and deferred items, are in [live connection QA on 2026-10-20](LIVE-QA-2026-10-20.md).

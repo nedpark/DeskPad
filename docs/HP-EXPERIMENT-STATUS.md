@@ -205,7 +205,8 @@ inside the simulated text surface delivers actual key events. In the native
 reference view, Shift+A produced A after switching to English. In the production
 RemoteDesktopUIView hosted by the isolated QA lab, Shift+A, b, Shift+C produced
 exact outgoing text `AbC`. After switching the system input language to Korean,
-individual hardware key events produced `한글 때 `, including Shift+E for ㄸ.
+individual hardware key events produced the expected Korean test words, including
+Shift+E for the double consonant tt (U+3138).
 The production input-language callback reported en-US -> ko-KR. No pasted text or
 synthetic UIPress stubs were used for these UI checks.
 

@@ -24,11 +24,11 @@ struct ContentView: View {
                                 .padding()
                         }
                         ContentUnavailableView {
-                            Label("연결이 없습니다", systemImage: "display")
+                            Label("No Connections", systemImage: "display")
                         } description: {
-                            Text("VNC 서버를 추가해 원격 데스크톱에 연결하세요.")
+                            Text("Add a VNC server to connect to a remote desktop.")
                         } actions: {
-                            Button("서버 추가", systemImage: "plus") {
+                            Button("Add Server", systemImage: "plus") {
                                 isAddingConnection = true
                             }
                             .buttonStyle(.borderedProminent)
@@ -63,16 +63,16 @@ struct ContentView: View {
                         Divider()
                         ScrollSensitivityPicker(selection: $scrollSensitivity)
                     } label: {
-                        Label("화면 및 스크롤 설정", systemImage: "speedometer")
+                        Label("Display and Scrolling", systemImage: "speedometer")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isAddingConnection = true
                     } label: {
-                        Label("서버 추가", systemImage: "plus")
+                        Label("Add Server", systemImage: "plus")
                     }
-                    .accessibilityHint("새 VNC 연결 정보를 입력합니다.")
+                    .accessibilityHint("Enter details for a new VNC connection.")
                 }
             }
             .sheet(isPresented: $isAddingConnection) {
@@ -85,29 +85,29 @@ struct ContentView: View {
                 SessionView(connection: connection, store: store)
             }
             .confirmationDialog(
-                "이 연결을 삭제할까요?",
+                "Delete this connection?",
                 isPresented: Binding(
                     get: { deletingConnection != nil },
                     set: { if !$0 { deletingConnection = nil } }
                 ),
                 titleVisibility: .visible
             ) {
-                Button("삭제", role: .destructive) {
+                Button("Delete", role: .destructive) {
                     guard let deletingConnection else { return }
                     do {
                         try store.delete(deletingConnection)
                     } catch {
-                        message = UserMessage(text: "연결을 삭제하지 못했습니다: \(error.localizedDescription)")
+                        message = UserMessage(text: "Couldn't delete the connection: \(error.localizedDescription)")
                     }
                     self.deletingConnection = nil
                 }
-                Button("취소", role: .cancel) { deletingConnection = nil }
+                Button("Cancel", role: .cancel) { deletingConnection = nil }
             }
             .alert(item: $message) { item in
                 Alert(
                     title: Text("DeskPad"),
                     message: Text(item.text),
-                    dismissButton: .default(Text("확인"))
+                    dismissButton: .default(Text("OK"))
                 )
             }
         }
@@ -135,33 +135,33 @@ private struct ConnectionRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 if let date = connection.lastConnected {
-                    Text("최근 연결 \(date.formatted(date: .abbreviated, time: .shortened))")
+                    Text("Last connected \(date.formatted(date: .abbreviated, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
             }
             Spacer(minLength: 8)
             Button(action: connect) {
-                Label("연결", systemImage: "arrow.up.right")
+                Label("Connect", systemImage: "arrow.up.right")
                     .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderedProminent)
-            .accessibilityLabel("\(connection.displayName)에 연결")
+            .accessibilityLabel("Connect to \(connection.displayName)")
         }
         .padding(.vertical, 5)
         .swipeActions(edge: .trailing) {
             Button(role: .destructive, action: delete) {
-                Label("삭제", systemImage: "trash")
+                Label("Delete", systemImage: "trash")
             }
             Button(action: edit) {
-                Label("편집", systemImage: "pencil")
+                Label("Edit", systemImage: "pencil")
             }
             .tint(.blue)
         }
         .contextMenu {
-            Button(action: connect) { Label("연결", systemImage: "arrow.up.right") }
-            Button(action: edit) { Label("편집", systemImage: "pencil") }
-            Button(role: .destructive, action: delete) { Label("삭제", systemImage: "trash") }
+            Button(action: connect) { Label("Connect", systemImage: "arrow.up.right") }
+            Button(action: edit) { Label("Edit", systemImage: "pencil") }
+            Button(role: .destructive, action: delete) { Label("Delete", systemImage: "trash") }
         }
     }
 }
@@ -182,40 +182,40 @@ private struct ConnectionEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("서버") {
-                    TextField("표시 이름 (선택)", text: $name)
+                Section("Server") {
+                    TextField("Display Name (Optional)", text: $name)
                         .textContentType(.nickname)
-                    TextField("호스트 이름 또는 IP", text: $host)
+                    TextField("Host Name or IP Address", text: $host)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                         .textContentType(.URL)
-                    TextField("포트", text: $port)
+                    TextField("Port", text: $port)
                         .keyboardType(.numberPad)
                 }
-                Section("로그인") {
-                    TextField("Mac 계정 사용자 이름", text: $username)
+                Section("Login") {
+                    TextField("Mac User Name", text: $username)
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
-                    SecureField(hasExistingPassword ? "Mac 계정 암호 변경 (비워두면 유지)" : "Mac 계정 암호", text: $password)
+                    SecureField(hasExistingPassword ? "New Mac Password (Leave Blank to Keep)" : "Mac Password", text: $password)
                         .textContentType(.password)
-                    Text("macOS 화면 공유의 Apple Diffie–Hellman 인증에는 Mac 계정 사용자 이름과 암호가 필요합니다. 인증 후 화면 데이터는 암호화되지 않으므로 신뢰할 수 있는 네트워크에서만 연결하세요.")
+                    Text("macOS Screen Sharing uses Apple Diffie–Hellman authentication, which needs your Mac user name and password. Screen data isn't encrypted after login, so only connect over a network you trust.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle(connection == nil ? "연결 추가" : "연결 편집")
+            .navigationTitle(connection == nil ? "Add Connection" : "Edit Connection")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") { dismiss() }
+                    Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", action: save)
+                    Button("Save", action: save)
                 }
             }
             .alert(item: $message) { item in
-                Alert(title: Text("DeskPad"), message: Text(item.text), dismissButton: .default(Text("확인")))
+                Alert(title: Text("DeskPad"), message: Text(item.text), dismissButton: .default(Text("OK")))
             }
             .task {
                 guard let connection else { return }
@@ -226,7 +226,7 @@ private struct ConnectionEditor: View {
                 do {
                     hasExistingPassword = try store.hasPassword(for: connection)
                 } catch {
-                    message = UserMessage(text: "Keychain 자격 증명을 확인하지 못했습니다: \(error.localizedDescription)")
+                    message = UserMessage(text: "Couldn't read the Keychain credentials: \(error.localizedDescription)")
                 }
             }
         }
@@ -248,7 +248,7 @@ private struct ConnectionEditor: View {
             try store.save(saved, newPassword: password.isEmpty ? nil : password)
             dismiss()
         } catch {
-            message = UserMessage(text: "연결을 저장하지 못했습니다: \(error.localizedDescription)")
+            message = UserMessage(text: "Couldn't save the connection: \(error.localizedDescription)")
         }
     }
 }
@@ -295,7 +295,7 @@ private struct SessionView: View {
                             onKey: { session.sendKey(keysym: $0, pressed: $1) },
                             onPointer: { point, mask in session.sendPointer(x: Int(point.x), y: Int(point.y), buttonMask: mask) })
                             .background(.black)
-                            .accessibilityLabel("원격 데스크톱. 두 손가락 스크롤, 세 손가락 화면 이동, 핀치 확대.")
+                            .accessibilityLabel("Remote desktop. Scroll with two fingers, pan with three fingers, pinch to zoom.")
                     } else {
                         ContentUnavailableView {
                             Label(session.state.title, systemImage: session.stateIcon)
@@ -303,10 +303,10 @@ private struct SessionView: View {
                             Text(sessionDescription)
                         } actions: {
                             if session.state == .ended {
-                                Button("다시 연결") { session.connect(to: connection, password: password, colorQuality: colorQuality, connectionMode: .restored(from: storedConnectionMode)) }
+                                Button("Reconnect") { session.connect(to: connection, password: password, colorQuality: colorQuality, connectionMode: .restored(from: storedConnectionMode)) }
                                     .buttonStyle(.borderedProminent)
                             } else if case .failed = session.state {
-                                Button("다시 시도") { session.connect(to: connection, password: password, colorQuality: colorQuality, connectionMode: .restored(from: storedConnectionMode)) }
+                                Button("Try Again") { session.connect(to: connection, password: password, colorQuality: colorQuality, connectionMode: .restored(from: storedConnectionMode)) }
                                     .buttonStyle(.borderedProminent)
                             }
                         }
@@ -320,7 +320,7 @@ private struct SessionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("닫기") {
+                    Button("Close") {
                         keyboardController.dismiss()
                         session.disconnect()
                         dismiss()
@@ -331,8 +331,8 @@ private struct SessionView: View {
                         Text("iPad · \(keyboardController.inputLanguageLabel)")
                             .font(.subheadline.monospacedDigit())
                             .fixedSize(horizontal: true, vertical: false)
-                            .accessibilityLabel("iPad 입력 언어: \(keyboardController.inputLanguageLabel)")
-                            .accessibilityHint("원격 Mac의 입력 언어가 아닌 iPad 키보드의 선택 상태입니다.")
+                            .accessibilityLabel("iPad input language: \(keyboardController.inputLanguageLabel)")
+                            .accessibilityHint("Shows the language selected on the iPad keyboard, not on the remote Mac.")
                         Button {
                             if keyboardController.isFocused {
                                 keyboardController.dismiss()
@@ -341,43 +341,43 @@ private struct SessionView: View {
                             }
                         } label: {
                             Label(
-                                keyboardController.isFocused ? "키보드 닫기" : "키보드",
+                                keyboardController.isFocused ? "Hide Keyboard" : "Keyboard",
                                 systemImage: keyboardController.isFocused
                                     ? "keyboard.chevron.compact.down"
                                     : "keyboard"
                             )
                         }
-                        .accessibilityHint("Mac에 문자와 키 입력을 보냅니다.")
+                        .accessibilityHint("Sends text and key presses to the Mac.")
                         Menu {
                             PasteButton(payloadType: String.self) { strings in
                                 if let text = strings.first { session.sendClipboard(text: text) }
                             }
-                            Button("원격 클립보드 복사") {
+                            Button("Copy Remote Clipboard") {
                                 if let text = session.receivedClipboard { UIPasteboard.general.string = text }
                             }.disabled(session.receivedClipboard == nil)
-                            Text("클립보드는 Latin-1 문자, 최대 1 MiB를 지원합니다.")
-                        } label: { Label("클립보드", systemImage: "doc.on.clipboard") }
+                            Text("The clipboard supports Latin-1 text up to 1 MiB.")
+                        } label: { Label("Clipboard", systemImage: "doc.on.clipboard") }
                         Menu {
                             ConnectionModeSettings()
                             ColorQualityPicker(selection: $colorQuality)
                                 .disabled(DeskPadConnectionMode.restored(from: storedConnectionMode).usesHighPerformance)
                             if session.usingCompatibleColor {
-                                Text("검은 화면을 감지해 호환 색상으로 연결했습니다. 전송량이 늘어날 수 있습니다.")
+                                Text("DeskPad detected a black screen and switched to compatible color. This can use more data.")
                             }
-                            Text("모드를 바꾸면 다시 연결합니다.")
+                            Text("Changing the mode reconnects.")
                             Divider()
                             ScrollSensitivityPicker(selection: $scrollSensitivity)
                             Divider()
-                            Button("화면에 맞추기") { keyboardController.inputView?.resetViewport() }
-                            Button("실제 크기") { keyboardController.inputView?.actualSize() }
-                            Button("확대 및 이동 초기화") { keyboardController.inputView?.resetViewport() }
-                            Text("핀치 확대 · 세 손가락 화면 이동")
-                            Text("두 손가락 스크롤 · 두 손가락 탭 오른쪽 클릭")
-                        } label: { Label("화면 보기", systemImage: "arrow.up.left.and.arrow.down.right") }
+                            Button("Fit to Screen") { keyboardController.inputView?.resetViewport() }
+                            Button("Actual Size") { keyboardController.inputView?.actualSize() }
+                            Button("Reset Zoom and Position") { keyboardController.inputView?.resetViewport() }
+                            Text("Pinch to zoom · Three-finger pan")
+                            Text("Two-finger scroll · Two-finger tap to right-click")
+                        } label: { Label("View", systemImage: "arrow.up.left.and.arrow.down.right") }
                         if session.usingCompatibleColor {
-                            Text("호환 색상")
+                            Text("Compatible Color")
                                 .font(.caption)
-                                .accessibilityLabel("검은 화면 복구를 위해 호환 색상으로 연결됨")
+                                .accessibilityLabel("Connected with compatible color to fix a black screen")
                         }
                         Text("\(session.screenWidth) × \(session.screenHeight)")
                             .font(.caption.monospacedDigit())
@@ -392,7 +392,7 @@ private struct SessionView: View {
                     password = try store.password(for: connection)
                     session.connect(to: connection, password: password, colorQuality: colorQuality, connectionMode: .restored(from: storedConnectionMode))
                 } catch {
-                    session.reportError("저장된 VNC 암호를 읽지 못했습니다: \(error.localizedDescription)")
+                    session.reportError("Couldn't read the saved VNC password: \(error.localizedDescription)")
                 }
             }
             .onChange(of: storedConnectionMode) { _, _ in
@@ -412,21 +412,21 @@ private struct SessionView: View {
                     do {
                         try store.markConnected(connection)
                     } catch {
-                        warning = UserMessage(text: "화면은 연결됐지만 최근 연결 시각을 저장하지 못했습니다: \(error.localizedDescription)")
+                        warning = UserMessage(text: "Connected, but couldn't save the last connection time: \(error.localizedDescription)")
                     }
                 }
             }
             .alert(item: $warning) { item in
-                Alert(title: Text("DeskPad"), message: Text(item.text), dismissButton: .default(Text("확인")))
+                Alert(title: Text("DeskPad"), message: Text(item.text), dismissButton: .default(Text("OK")))
             }
-            .alert("Mac 서버 신뢰 확인", isPresented: Binding(
+            .alert("Trust This Mac?", isPresented: Binding(
                 get: { session.hpTrustChallenge != nil },
                 set: { if !$0 { session.answerHPTrust(false) } }
             ), presenting: session.hpTrustChallenge) { _ in
-                Button("취소", role: .cancel) { session.answerHPTrust(false) }
-                Button("이 Mac 신뢰") { session.answerHPTrust(true) }
+                Button("Cancel", role: .cancel) { session.answerHPTrust(false) }
+                Button("Trust") { session.answerHPTrust(true) }
             } message: { challenge in
-                Text("처음 연결하는 고성능 서버입니다. 연결 대상이 맞는지 확인하세요.\n\(challenge.host):\(String(challenge.port))\nSHA-256: \(challenge.fingerprint)")
+                Text("This is your first High Performance connection to this server. Check that it's the right Mac.\n\(challenge.host):\(String(challenge.port))\nSHA-256: \(challenge.fingerprint)")
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { keyboardController.inputView?.releaseAllKeys(); keyboardController.dismiss() }
@@ -447,12 +447,12 @@ private struct SessionView: View {
     private var sessionDescription: String {
         switch session.state {
         case .failed(let message): message
-        case .ended: "화면 공유가 중지되었거나 네트워크 연결이 끊어졌을 수 있습니다. Mac의 화면 공유 설정과 네트워크 상태를 확인한 뒤 다시 연결해 주세요."
-        case .connecting, .handshaking, .authenticating, .initializing: "서버 응답을 기다리고 있습니다."
-        case .connected: "첫 번째 화면 업데이트를 기다리고 있습니다."
-        case .disconnected: "연결이 종료되었습니다."
-        case .paused: "앱으로 돌아오면 다시 연결합니다. 닫기를 누르면 연결을 취소합니다."
-        case .reconnecting: "네트워크 연결을 복구하고 있습니다. 닫기를 누르면 취소합니다."
+        case .ended: "Screen Sharing may have stopped, or the network dropped. Check Screen Sharing and the network on your Mac, then reconnect."
+        case .connecting, .handshaking, .authenticating, .initializing: "Waiting for the server to respond."
+        case .connected: "Waiting for the first screen update."
+        case .disconnected: "Disconnected."
+        case .paused: "DeskPad reconnects when you come back to the app. Tap Close to cancel."
+        case .reconnecting: "Restoring the network connection. Tap Close to cancel."
         }
     }
 
@@ -485,12 +485,12 @@ private final class RemoteKeyboardController {
     fileprivate var isFocused = false
     fileprivate var inputLanguage: String?
     var inputLanguageLabel: String {
-        guard let inputLanguage, !inputLanguage.isEmpty else { return "언어 미확인" }
+        guard let inputLanguage, !inputLanguage.isEmpty else { return "Unknown" }
         let base = inputLanguage.replacingOccurrences(of: "_", with: "-").split(separator: "-").first.map(String.init)
         switch base {
-        case "ko": return "한글"
-        case "en": return "영문"
-        case "emoji": return "이모지"
+        case "ko": return "Korean"
+        case "en": return "English"
+        case "emoji": return "Emoji"
         default: return Locale.current.localizedString(forIdentifier: inputLanguage) ?? inputLanguage
         }
     }
@@ -556,7 +556,7 @@ private struct ColorQualityPicker: View {
     @Binding var selection: VNCColorQuality
 
     var body: some View {
-        Picker("화면 모드", selection: $selection) {
+        Picker("Display Mode", selection: $selection) {
             ForEach(VNCColorQuality.allCases, id: \.self) { quality in
                 Text(quality.title).tag(quality)
             }
@@ -568,15 +568,15 @@ private struct ColorQualityPicker: View {
 private extension VNCColorQuality {
     var title: String {
         switch self {
-        case .lowLatency: "초저지연 모드"
-        case .fullColor: "무손실 모드"
+        case .lowLatency: "Low Latency"
+        case .fullColor: "Lossless"
         }
     }
 
     var detail: String {
         switch self {
-        case .lowLatency: "색상 정밀도를 낮춰 반응 속도를 우선합니다. 사진과 그라데이션 표현이 달라질 수 있으며, 네트워크 상태에 따라 지연이 발생할 수 있습니다."
-        case .fullColor: "색상 손실 없이 화면을 전송합니다. 화면 변화가 크면 전송량과 지연이 늘어날 수 있습니다."
+        case .lowLatency: "Lowers color precision so the screen responds faster. Photos and gradients may look different, and a slow network can still add lag."
+        case .fullColor: "Sends the screen with no color loss. Large screen changes can use more data and add lag."
         }
     }
 }
@@ -585,11 +585,11 @@ private struct ScrollSensitivityPicker: View {
     @Binding var selection: RemoteScrollSensitivity
 
     var body: some View {
-        Picker("스크롤 감도", selection: $selection) {
+        Picker("Scroll Speed", selection: $selection) {
             ForEach(RemoteScrollSensitivity.allCases, id: \.self) { sensitivity in
                 Text(sensitivity.title).tag(sensitivity)
             }
         }
-        Text("두 손가락 · 트랙패드 · 마우스 휠에 즉시 적용됩니다.")
+        Text("Applies right away to two-finger, trackpad and mouse wheel scrolling.")
     }
 }

@@ -64,7 +64,7 @@ import Foundation
                 if case .failed = model.state { return true }; return false
             }
             guard case .failed(let message) = model.state else { fatalError("Oversized screen accepted") }
-            precondition(message.contains("화면 크기"), "Wrong failure for oversized screen: \(message)")
+            precondition(message.contains("screen size"), "Wrong failure for oversized screen: \(message)")
             precondition(model.framebuffer.isEmpty && model.screenWidth == 0 && model.screenHeight == 0)
         } else if mode == "apple-cursor" {
             try await waitUntil("Apple cursor STORE and frame") { model.state == .connected }
@@ -111,7 +111,7 @@ import Foundation
             }
             try signalServer()
             try await waitUntil("remote termination", allowFailure: true) { model.state == .ended }
-            precondition(model.state.title == "Mac과의 연결이 종료되었습니다")
+            precondition(model.state.title == "The connection to the Mac ended")
             precondition(model.framebuffer.isEmpty && model.screenWidth == 0 && model.screenHeight == 0)
             precondition(model.receivedClipboard == nil && model.clipboardError == nil)
             precondition(model.errorDetails != nil)
@@ -165,7 +165,7 @@ import Foundation
         } else if mode == "apple-failure" {
             try await waitUntil("prompt Apple authentication rejection", seconds: 2, allowFailure: true) { if case .failed = model.state { return true }; return false }
             guard case .failed(let message) = model.state else { fatalError("Apple rejection waited for a missing reason string: \(model.state)") }
-            precondition(message.contains("인증에 실패"), "Apple rejection was not an authentication error: \(message)")
+            precondition(message.contains("authentication failed"), "Apple rejection was not an authentication error: \(message)")
         } else if ["first-frame-timeout", "resize-timeout"].contains(mode) {
             try await waitUntil("initialized screen") { model.screenWidth == 1 }
             try await waitUntil("first-frame deadline", seconds: 22, allowFailure: true) { if case .failed = model.state { return true }; return false }
@@ -181,7 +181,7 @@ import Foundation
             try await waitUntil("connected") { model.state == .connected }
             if mode == "clipboard" {
                 try await waitUntil("clipboard receive") { model.receivedClipboard == "café" }
-                model.sendClipboard(text: "한글")
+                model.sendClipboard(text: "日本語")
                 precondition(model.clipboardError != nil)
                 precondition(model.state == .connected)
                 model.sendClipboard(text: "café")

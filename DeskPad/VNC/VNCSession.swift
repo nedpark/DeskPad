@@ -31,7 +31,7 @@ nonisolated enum VNCControlDiagnostics {
 
 private struct RFBAppleBlackFirstFrame: Error {}
 private struct RFBRendererResumeRequired: LocalizedError {
-    var errorDescription: String? { "앱 복귀 후 화면과 소리 재생을 다시 연결해야 합니다." }
+    var errorDescription: String? { "Screen and sound need to reconnect after you return to the app." }
 }
 
 enum VNCConnectionState: Equatable {
@@ -48,16 +48,16 @@ enum VNCConnectionState: Equatable {
 
     var title: String {
         switch self {
-        case .disconnected: "연결 해제됨"
-        case .connecting: "서버 연결 중…"
-        case .handshaking: "RFB 협상 중…"
-        case .authenticating: "보안 확인 중…"
-        case .initializing: "화면 초기화 중…"
-        case .connected: "연결됨"
+        case .disconnected: "Disconnected"
+        case .connecting: "Connecting to server…"
+        case .handshaking: "Negotiating RFB…"
+        case .authenticating: "Checking security…"
+        case .initializing: "Setting up the screen…"
+        case .connected: "Connected"
         case .failed(let message): message
-        case .ended: "Mac과의 연결이 종료되었습니다"
-        case .paused: "연결 일시 정지됨"
-        case .reconnecting(let attempt): "다시 연결 중 (\(attempt)/3)…"
+        case .ended: "The connection to the Mac ended"
+        case .paused: "Connection paused"
+        case .reconnecting(let attempt): "Reconnecting (\(attempt)/3)…"
         }
     }
 }
@@ -110,7 +110,7 @@ final class VNCSessionModel {
             guard approved else {
                 await hpServerTrust.cancel(challenge)
                 throw NSError(domain: "DeskPad.ServerTrust", code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "Mac 서버 신뢰 확인이 취소되었습니다."])
+                    userInfo: [NSLocalizedDescriptionKey: "You didn't confirm trust for this Mac, so the connection was canceled."])
             }
             try await hpServerTrust.approve(challenge)
         }
@@ -463,7 +463,7 @@ final class VNCSessionModel {
 
     func sendClipboard(text: String) {
         guard let bytes = text.data(using: .isoLatin1, allowLossyConversion: false), bytes.count <= 1_048_576 else {
-            clipboardError = "서버는 Latin-1 클립보드만 지원합니다. Latin-1 문자로 1 MiB 이하의 텍스트를 보내세요."
+            clipboardError = "The server only supports Latin-1 clipboard text. Send Latin-1 text of 1 MiB or less."
             return
         }
         clipboardError = nil
@@ -528,7 +528,7 @@ nonisolated enum RFBReceiveBudget {
 nonisolated private struct RFBConnectionClosed: LocalizedError {
     let detail: String
     var errorDescription: String? {
-        "Mac과의 연결이 종료되었습니다. 화면 공유 설정과 네트워크 상태를 확인한 뒤 다시 연결해 주세요."
+        "The connection to the Mac ended. Check Screen Sharing and the network, then reconnect."
     }
 }
 
@@ -559,26 +559,26 @@ private actor RFBClient {
 
         var errorDescription: String? {
             switch self {
-            case .connection(let message): return "네트워크 연결 오류: \(message)"
-            case .invalidServerMessage(let message): return "잘못된 RFB 응답: \(message)"
+            case .connection(let message): return "Network error: \(message)"
+            case .invalidServerMessage(let message): return "Invalid RFB response: \(message)"
             case .unsupportedSecurity(let types):
                 let offered = types.map(String.init).joined(separator: ", ")
-                return "서버가 지원하지 않는 VNC 보안 방식(유형: \(offered))만 제공합니다. Apple 화면 공유 유형 30과 표준 VNC 인증 유형 1·2를 지원합니다."
+                return "The server only offers VNC security types DeskPad doesn't support (types: \(offered)). DeskPad supports Apple Screen Sharing (type 30) and standard VNC authentication (types 1 and 2)."
             case .passwordRequired:
-                return "이 VNC 서버는 암호가 필요합니다. 연결 설정에 암호를 입력하세요."
+                return "This VNC server needs a password. Enter it in the connection settings."
             case .usernameRequired:
-                return "Apple 화면 공유 인증에는 Mac 계정 사용자 이름이 필요합니다. 연결 설정에 사용자 이름과 Mac 계정 암호를 입력하세요."
+                return "Apple Screen Sharing needs your Mac user name. Enter your Mac user name and password in the connection settings."
             case .invalidCredentialLength:
-                return "Mac 계정 사용자 이름과 암호는 각각 UTF-8 기준 63바이트 이하이며 NUL 문자를 포함하지 않아야 합니다."
+                return "The Mac user name and password must each be 63 bytes or less in UTF-8, with no NUL characters."
             case .authenticationFailed:
-                return "화면 공유 인증에 실패했습니다. Mac 계정 사용자 이름과 암호를 확인하세요."
+                return "Screen Sharing authentication failed. Check your Mac user name and password."
             case .encryptionFailed:
-                return "Apple 화면 공유 인증 응답을 생성하지 못했습니다."
+                return "Couldn't create the Apple Screen Sharing authentication response."
             case .invalidDHParameters:
-                return "서버가 잘못된 Apple Diffie–Hellman 인증 데이터를 보냈습니다."
-            case .serverRejected(let reason): return "서버가 연결을 거부했습니다: \(reason)"
-            case .invalidScreenSize: return "전체 화면 크기가 지원 한도(한 변 32,768픽셀, 총 6,400만 픽셀)를 넘었습니다."
-            case .unsupportedPixelFormat: return "서버 픽셀 형식 협상에 실패했습니다."
+                return "The server sent invalid Apple Diffie–Hellman authentication data."
+            case .serverRejected(let reason): return "The server refused the connection: \(reason)"
+            case .invalidScreenSize: return "The screen size is over the supported limit (32,768 pixels per side, 64 million pixels in total)."
+            case .unsupportedPixelFormat: return "Couldn't agree on a pixel format with the server."
             }
         }
     }
@@ -634,11 +634,11 @@ private actor RFBClient {
         // first-frame playback have been verified. Reject before opening TCP:
         // even negotiating an HP session can change the host display state.
         if ProcessInfo.processInfo.arguments.contains("--deskpad-hp-probe") {
-            throw ClientError.connection("고성능 실험은 디스플레이 복원 검증 전까지 비활성화되어 있습니다.")
+            throw ClientError.connection("The High Performance experiment is off until display restore is verified.")
         }
         #endif
         guard let endpointPort = NWEndpoint.Port(rawValue: port) else {
-            throw ClientError.connection("포트 번호가 올바르지 않습니다.")
+            throw ClientError.connection("The port number isn't valid.")
         }
         let tcpOptions = NWProtocolTCP.Options()
         // Input events are small interactive messages; do not hold them for
@@ -661,11 +661,11 @@ private actor RFBClient {
               let serverMinor = UInt16(serverVersionString.dropFirst(8).prefix(3)),
               serverVersionString.dropFirst(4).prefix(3) == "003",
               serverMinor >= 3 else {
-            throw ClientError.invalidServerMessage("버전 문자열이 올바르지 않습니다.")
+            throw ClientError.invalidServerMessage("The version string isn't valid.")
         }
         usesAppleExtensions = serverMinor == 889
         guard !requestsHighPerformance || usesAppleExtensions else {
-            throw ClientError.invalidServerMessage("이 서버는 고성능 화면·소리 공유를 지원하지 않습니다.")
+            throw ClientError.invalidServerMessage("This server doesn't support High Performance screen and sound sharing.")
         }
         let negotiatedMinor: UInt16 = usesAppleExtensions ? 889 : (serverMinor >= 8 ? 8 : (serverMinor >= 7 ? 7 : 3))
         let version = String(format: "RFB 003.%03d\n", negotiatedMinor)
@@ -678,7 +678,7 @@ private actor RFBClient {
             guard selectedSecurityType != 0 else {
                 let reasonLength = try await readUInt32()
                 guard reasonLength <= 4096 else {
-                    throw ClientError.invalidServerMessage("거부 사유가 너무 깁니다.")
+                    throw ClientError.invalidServerMessage("The rejection reason is too long.")
                 }
                 let reason = String(decoding: try await readExactly(Int(reasonLength)), as: UTF8.self)
                 throw ClientError.serverRejected(reason)
@@ -698,7 +698,7 @@ private actor RFBClient {
             guard securityCount > 0 else {
                 let reasonLength = try await readUInt32()
                 guard reasonLength <= 4096 else {
-                    throw ClientError.invalidServerMessage("거부 사유가 너무 깁니다.")
+                    throw ClientError.invalidServerMessage("The rejection reason is too long.")
                 }
                 let reason = String(decoding: try await readExactly(Int(reasonLength)), as: UTF8.self)
                 throw ClientError.serverRejected(reason)
@@ -706,7 +706,7 @@ private actor RFBClient {
             let securityTypes = try await readExactly(securityCount)
             if requestsHighPerformance {
                 guard usesAppleExtensions, securityTypes.contains(33), let password else {
-                    throw ClientError.invalidServerMessage("고성능 실험 인증을 지원하지 않습니다.")
+                    throw ClientError.invalidServerMessage("High Performance experiment authentication isn't supported.")
                 }
                 usesHighPerformance = true
                 try await connectHighPerformance(password: password)
@@ -746,10 +746,10 @@ private actor RFBClient {
                 if negotiatedMinor >= 8 {
                     let reasonLength = try await readUInt32()
                     guard reasonLength <= 4096 else {
-                        throw ClientError.invalidServerMessage("보안 오류 사유가 너무 깁니다.")
+                        throw ClientError.invalidServerMessage("The security error reason is too long.")
                     }
                     let reason = String(decoding: try await readExactly(Int(reasonLength)), as: UTF8.self)
-                    throw ClientError.serverRejected(reason.isEmpty ? "보안 협상 실패" : reason)
+                    throw ClientError.serverRejected(reason.isEmpty ? "Security negotiation failed" : reason)
                 }
                 throw ClientError.authenticationFailed
             }
@@ -767,11 +767,11 @@ private actor RFBClient {
 
         let serverPixelFormat = try await readExactly(16)
         guard serverPixelFormat.count == 16 else {
-            throw ClientError.invalidServerMessage("픽셀 형식 필드가 잘렸습니다.")
+            throw ClientError.invalidServerMessage("Pixel format fields are truncated.")
         }
         let nameLength = try await readUInt32()
         guard nameLength <= 4096 else {
-            throw ClientError.invalidServerMessage("서버 이름이 너무 깁니다.")
+            throw ClientError.invalidServerMessage("The server name is too long.")
         }
         _ = try await readExactly(Int(nameLength))
 
@@ -814,7 +814,7 @@ private actor RFBClient {
         try await send(bootstrap.clientInit)
         let header = try await readExactly(24)
         let nameLength = Int(header.readUInt32(at: 20))
-        guard nameLength <= 4096 else { throw ClientError.invalidServerMessage("HP 서버 이름 길이 오류") }
+        guard nameLength <= 4096 else { throw ClientError.invalidServerMessage("Invalid HP server name length") }
         _ = try await readExactly(nameLength)
         for message in bootstrap.cleartextPrelude { try await send(message) }
         let subscription = try AppleHPCursorSubscription.messages(width: header.readUInt16(at: 0), height: header.readUInt16(at: 2))
@@ -824,20 +824,20 @@ private actor RFBClient {
             if message == 0x14 {
                 let status = try await readExactly(3)
                 let length = Int(status.readUInt16(at: 1))
-                guard (4...4096).contains(length) else { throw ClientError.invalidServerMessage("HP 상태 길이 오류") }
+                guard (4...4096).contains(length) else { throw ClientError.invalidServerMessage("Invalid HP status length") }
                 _ = try await readExactly(length)
                 continue
             }
-            guard message == 0 else { throw ClientError.invalidServerMessage("HP 실험 메시지 \(message)") }
+            guard message == 0 else { throw ClientError.invalidServerMessage("Unexpected HP experiment message \(message)") }
             let update = try await readExactly(3)
             let count = Int(update.readUInt16(at: 1))
-            guard count <= 64 else { throw ClientError.invalidServerMessage("HP 사각형 수 오류") }
+            guard count <= 64 else { throw ClientError.invalidServerMessage("Invalid HP rectangle count") }
             for index in 0..<count {
                 let rect = try await readExactly(12)
                 let encoding = rect.readInt32(at: 8)
                 if encoding == 1103 {
                     guard index == count - 1 else {
-                        throw ClientError.invalidServerMessage("HP 암호화 전환 경계 오류")
+                        throw ClientError.invalidServerMessage("Invalid HP encryption switch boundary")
                     }
                     let payload = try await readExactly(36)
                     guard key.count == 16, payload.count == 36 else { throw ClientError.authenticationFailed }
@@ -880,7 +880,7 @@ private actor RFBClient {
                         let prefix = try await readExactly(2, timeoutEnabled: false)
                         let length = Int(prefix.readUInt16(at: 0))
                         guard length >= 32, length <= 65520, length % 16 == 0 else {
-                            throw ClientError.invalidServerMessage("HP 암호화 레코드 길이 오류")
+                            throw ClientError.invalidServerMessage("Invalid HP encrypted record length")
                         }
                         let bodies = try cipher.receive(bytes: prefix + (try await readExactly(length)))
                         for body in bodies {
@@ -888,7 +888,7 @@ private actor RFBClient {
                                 switch event {
                                 case .mediaAnswer(let answer):
                                     guard let w = answer.video.width, let h = answer.video.height else {
-                                        throw ClientError.invalidServerMessage("고성능 영상 크기가 없습니다.")
+                                        throw ClientError.invalidServerMessage("High Performance video size is missing.")
                                     }
                                     try validateDimensions(width: w, height: h)
                                     // Encoded pixel dimensions can be smaller than the
@@ -910,7 +910,7 @@ private actor RFBClient {
                                         continue
                                     }
                                     guard encoding == -223 else {
-                                        throw ClientError.invalidServerMessage("미지원 고성능 화면 정보")
+                                        throw ClientError.invalidServerMessage("Unsupported High Performance screen info")
                                     }
                                     try validateDimensions(width: Int(w), height: Int(h))
                                     width = Int(w); height = Int(h)
@@ -925,11 +925,11 @@ private actor RFBClient {
                     let length = Int(try await readExactly(2).readUInt16(at: 0))
                     _ = try await readExactly(length)
                 } else {
-                    throw ClientError.invalidServerMessage("HP 실험 인코딩 \(encoding)")
+                    throw ClientError.invalidServerMessage("Unexpected HP experiment encoding \(encoding)")
                 }
             }
         }
-        throw ClientError.invalidServerMessage("HP 암호화 연결 응답 없음")
+        throw ClientError.invalidServerMessage("No HP encrypted connection response")
     }
 
 
@@ -1026,7 +1026,7 @@ private actor RFBClient {
 
     func sendClipboard(bytes: Data) async throws {
         guard bytes.count <= 1_048_576 else {
-            throw ClientError.invalidServerMessage("클립보드 데이터가 너무 깁니다.")
+            throw ClientError.invalidServerMessage("Clipboard data is too long.")
         }
         var message = Data([6, 0, 0, 0])
         message.appendUInt32(UInt32(bytes.count))
@@ -1051,7 +1051,7 @@ private actor RFBClient {
                     case .failed(let error):
                         resumed.resume(continuation, throwing: ClientError.connection(error.localizedDescription))
                     case .cancelled:
-                        resumed.resume(continuation, throwing: ClientError.connection("연결이 취소되었거나 서버 응답 시간이 초과되었습니다."))
+                        resumed.resume(continuation, throwing: ClientError.connection("The connection was canceled or the server timed out."))
                     default: break
                     }
                 }
@@ -1064,13 +1064,13 @@ private actor RFBClient {
     private nonisolated func receiveError(_ detail: String) -> Error {
         if let failure = hpTerminalFailure.value { return failure }
         return timeoutState.didExpire
-            ? ClientError.connection("서버 응답 시간이 초과되었습니다.")
+            ? ClientError.connection("The server timed out.")
             : RFBConnectionClosed(detail: detail)
     }
 
     private func readExactly(_ count: Int, timeoutEnabled: Bool = true, receiveTimeout: DispatchTimeInterval = .seconds(20)) async throws -> Data {
         guard count >= 0, count <= RFBFramebufferLimits.maximumPayloadBytes else {
-            throw ClientError.invalidServerMessage("요청된 데이터 길이가 허용 범위를 벗어났습니다.")
+            throw ClientError.invalidServerMessage("Requested data length is out of range.")
         }
         try Task.checkCancellation()
         guard let connection else { throw CancellationError() }
@@ -1094,7 +1094,7 @@ private actor RFBClient {
                         } else if let data, !data.isEmpty {
                             continuation.resume(returning: data)
                         } else {
-                            continuation.resume(throwing: isComplete ? self.receiveError("서버가 연결을 종료했습니다.") : ClientError.connection("서버에서 데이터를 받지 못했습니다."))
+                            continuation.resume(throwing: isComplete ? self.receiveError("The server closed the connection.") : ClientError.connection("Didn't receive data from the server."))
                         }
                     }
                 }
@@ -1295,12 +1295,12 @@ private actor RFBClient {
             try await requestUpdate(incremental: !resized)
         case 0x14:
             guard usesAppleExtensions else {
-                throw ClientError.invalidServerMessage("협상하지 않은 Apple 상태 메시지입니다.")
+                throw ClientError.invalidServerMessage("Received an Apple status message that wasn't negotiated.")
             }
             let header = try await readExactly(3)
             let length = Int(header.readUInt16(at: 1))
             guard length >= 4, length <= 4096 else {
-                throw ClientError.invalidServerMessage("Apple 상태 메시지 길이가 허용 범위를 벗어났습니다.")
+                throw ClientError.invalidServerMessage("Apple status message length is out of range.")
             }
             let status = try await readExactly(length)
             #if DEBUG
@@ -1315,12 +1315,12 @@ private actor RFBClient {
             _ = try await readExactly(3)
             let length = try await readUInt32()
             guard length <= 1_048_576 else {
-                throw ClientError.invalidServerMessage("클립보드 데이터가 너무 깁니다.")
+                throw ClientError.invalidServerMessage("Clipboard data is too long.")
             }
             let clipboard = try await readExactly(Int(length))
             await model?.setClipboard(String(data: clipboard, encoding: .isoLatin1) ?? "", generation: generation)
         default:
-            throw ClientError.invalidServerMessage("지원하지 않는 서버 메시지 유형 \(messageType).")
+            throw ClientError.invalidServerMessage("Unsupported server message type \(messageType).")
         }
     }
 
@@ -1334,7 +1334,7 @@ private actor RFBClient {
         let header = try await readExactly(3)
         let rectangleCount = Int(header.readUInt16(at: 1))
         guard rectangleCount <= 4096 else {
-            throw ClientError.invalidServerMessage("업데이트 사각형 수가 허용 범위를 넘었습니다.")
+            throw ClientError.invalidServerMessage("Update rectangle count is out of range.")
         }
 
         for _ in 0..<rectangleCount {
@@ -1349,15 +1349,15 @@ private actor RFBClient {
             case 0:
                 guard rectWidth <= width, rectHeight <= height,
                       x <= width - rectWidth, y <= height - rectHeight else {
-                    throw ClientError.invalidServerMessage("Raw 사각형이 화면 경계를 벗어났습니다.")
+                    throw ClientError.invalidServerMessage("Raw rectangle is outside the screen.")
                 }
                 let pixelCount = rectWidth.multipliedReportingOverflow(by: rectHeight)
                 guard !pixelCount.overflow, pixelCount.partialValue <= maximumPixels else {
-                    throw ClientError.invalidServerMessage("Raw 사각형 크기가 허용 범위를 넘었습니다.")
+                    throw ClientError.invalidServerMessage("Raw rectangle size is out of range.")
                 }
                 let dataLength = pixelCount.partialValue.multipliedReportingOverflow(by: pixelFormat.bytesPerPixel)
                 guard !dataLength.overflow else {
-                    throw ClientError.invalidServerMessage("Raw 데이터 길이 overflow.")
+                    throw ClientError.invalidServerMessage("Raw data length overflow.")
                 }
                 #if DEBUG
                 let rawReadStarted = Date()
@@ -1386,12 +1386,12 @@ private actor RFBClient {
             case 16:
                 guard rectWidth > 0, rectHeight > 0, rectWidth <= width, rectHeight <= height,
                       x <= width - rectWidth, y <= height - rectHeight else {
-                    throw ClientError.invalidServerMessage("ZRLE 사각형이 화면 경계를 벗어났습니다.")
+                    throw ClientError.invalidServerMessage("ZRLE rectangle is outside the screen.")
                 }
                 let compressedLength = Int(try await readUInt32())
                 let maximumCompressed = try RFBZRLEDecoder.maximumCompressedLength(width: rectWidth, height: rectHeight, pixelFormat: pixelFormat)
                 guard compressedLength > 0, compressedLength <= maximumCompressed else {
-                    throw ClientError.invalidServerMessage("ZRLE 압축 길이가 허용 범위를 넘었습니다.")
+                    throw ClientError.invalidServerMessage("ZRLE compressed length is out of range.")
                 }
                 let receiveSeconds = RFBReceiveBudget.rawSeconds(byteCount: compressedLength)
                 let deadline = ContinuousClock.now + .seconds(receiveSeconds)
@@ -1435,13 +1435,13 @@ private actor RFBClient {
                 guard rectWidth <= width, rectHeight <= height,
                       x <= width - rectWidth, y <= height - rectHeight,
                       sourceX <= width - rectWidth, sourceY <= height - rectHeight else {
-                    throw ClientError.invalidServerMessage("CopyRect가 화면 경계를 벗어났습니다.")
+                    throw ClientError.invalidServerMessage("CopyRect is outside the screen.")
                 }
                 pixelsChanged = pixelsChanged || (rectWidth > 0 && rectHeight > 0)
                 copyRectangle(sourceX: sourceX, sourceY: sourceY, x: x, y: y, width: rectWidth, height: rectHeight)
             case 0x450:
                 guard usesAppleExtensions else {
-                    throw ClientError.invalidServerMessage("협상하지 않은 Apple 커서 메시지입니다.")
+                    throw ClientError.invalidServerMessage("Received an Apple cursor message that wasn't negotiated.")
                 }
                 let cacheID = try await readUInt32()
                 let compressedLength = Int(try await readUInt32())
@@ -1481,7 +1481,7 @@ private actor RFBClient {
                 armFirstFrameTimeout()
                 await model?.setScreen(width: width, height: height, framebuffer: Data(), generation: generation)
             default:
-                throw ClientError.invalidServerMessage("지원하지 않는 인코딩 \(encoding).")
+                throw ClientError.invalidServerMessage("Unsupported encoding \(encoding).")
             }
         }
         if hasFrame && pixelsChanged {
@@ -1517,7 +1517,7 @@ private actor RFBClient {
         let rowBytes = rectWidth * pixelFormat.bytesPerPixel
         let chunkByteLimit = 1024 * 1024
         guard rowBytes > 0, rowBytes <= chunkByteLimit else {
-            throw ClientError.invalidServerMessage("Raw 행 크기가 허용 범위를 넘었습니다.")
+            throw ClientError.invalidServerMessage("Raw row size is out of range.")
         }
         let rowsPerChunk = chunkByteLimit / rowBytes
         let deadline = ContinuousClock.now + .seconds(receiveSeconds)
@@ -1531,7 +1531,7 @@ private actor RFBClient {
         while row < rectHeight {
             try Task.checkCancellation()
             guard ContinuousClock.now < deadline else {
-                throw ClientError.connection("서버 응답 시간이 초과되었습니다.")
+                throw ClientError.connection("The server timed out.")
             }
             let count = min(rowsPerChunk, rectHeight - row)
             // The outer timer owns the whole rectangle deadline; chunk reads
@@ -1542,7 +1542,7 @@ private actor RFBClient {
         }
         try Task.checkCancellation()
         guard ContinuousClock.now < deadline else {
-            throw ClientError.connection("서버 응답 시간이 초과되었습니다.")
+            throw ClientError.connection("The server timed out.")
         }
     }
 

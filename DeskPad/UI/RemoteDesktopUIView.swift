@@ -41,10 +41,10 @@ enum RemoteScrollSensitivity: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .half: "0.5배"
-        case .normal: "1배 (기존 속도)"
-        case .double: "2배 (기본)"
-        case .triple: "3배"
+        case .half: "0.5×"
+        case .normal: "1× (Classic)"
+        case .double: "2× (Default)"
+        case .triple: "3×"
         }
     }
 }
