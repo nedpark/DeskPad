@@ -1,3 +1,13 @@
+> [!NOTE]
+> **This is Shayon Pal's working fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad).**
+> I use DeskPad on iPad to reach my Macs over Tailscale, as a free, open-source replacement for a paid remote-desktop app.
+>
+> - `main` here is upstream DeskPad plus my working files (`CLAUDE.md`, `CHANGELOG.md`, this note) and fork-only changes such as my own signing team.
+> - Features that are useful to everyone go back upstream as pull requests. Each one is built on a branch cut from `upstream/main`, so none of the fork's working files reach the original project.
+> - Upstream changes are merged into `main` here regularly.
+>
+> For the app itself, everything below is the upstream README, unchanged.
+
 # DeskPad
 
 DeskPad is a native SwiftUI VNC client for iPhone and iPad. Save server connections, view remote desktops, and interact with them using touch, a keyboard, or a pointer.

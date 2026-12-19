@@ -1,0 +1,7 @@
+# Changelog
+
+Changes in Shayon's fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad). Upstream changes merged in are noted by their upstream commit. This file is fork-only and never goes into an upstream pull request.
+
+## 2026-12-18
+
+- Fork set up from upstream `6389b74`, with a README note on how the fork and upstream relate, a `CLAUDE.md` for agents working here, and this changelog
