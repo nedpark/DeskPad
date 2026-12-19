@@ -1,8 +1,10 @@
 # Changelog
 
-Changes in Yonder Remote, Shayon's fork of DeskPad. Upstream changes merged in are noted by their upstream commit. This file is fork-only and never goes into an upstream pull request.
+Changes in Yonder Remote, Shayon's fork of upstream. Upstream changes merged in are noted by their upstream commit. This file belongs to the fork only.
 
 ## 2026-12-19
+
+- The README is rewritten: a screenshot of a real session on an iPad, a copy-paste Quick Start, feature tables and an author badge. Every harness README under `Tests/` now opens with what it checks and how to run it, and outdated facts are fixed. `docs/TESTING.md` names Xcode 27.3, and the Playback and Pipeline harnesses typecheck for iOS 27.3. The public docs had a plain-English pass, and a finished hand-off note in `Tests/HPLifecycle/` is gone (fork only)
 - Saved passwords and trusted High Performance servers from builds before the Keychain rename work again. The first time the app reads one under its old Keychain name, it moves it to the new one. If the old copy can't be deleted, the app tries again on the next read, and deleting a connection removes the old copy before the current one. Without this, a connection saved by an earlier build had no password, and High Performance mode refused to sign in with "High Performance experiment authentication isn't supported." (fork only)
 - High Performance sign-in now says what is missing: the Mac user name, the password, or the Mac's support for High Performance sign-in, with the sign-in types the Mac offered (fork only)
 - In High Performance mode the app now introduces itself to the Mac as "Yonder 1.1", using the fork's own name where it used upstream's. The virtual-display request defaults to the name "Yonder Virtual Display". The app does not send that request, so the name reaches no Mac (fork only)

@@ -2,7 +2,7 @@
 
 The project file is `Yonder.xcodeproj`, the app scheme is `Yonder`, the test target is `YonderTests` and the built app is `Yonder.app`. The test sources sit in the repository-root `YonderTests` folder, outside the app's source group.
 
-The app requires iOS or iPadOS 27.3 or later, so build and run the tests with the iOS 27.3 simulator runtime. To find an iPad simulator's ID:
+You need Xcode 27.3 or later. The app requires iOS or iPadOS 27.3 or later, so build and run the tests with the iOS 27.3 simulator runtime. To find an iPad simulator's ID:
 
 ```sh
 xcrun simctl list devices available
@@ -16,7 +16,7 @@ xcodebuild test -project Yonder.xcodeproj -scheme Yonder \
   -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
 ```
 
-The suite covers remote input, large-desktop rendering, hardware modifier routing, high-performance playback and audio, and the Korean IME through public text-input operations and emitted key events. Real iPad keyboard and trackpad behavior, and a real Mac Screen Sharing session, still need checks on a device.
+The suite covers remote input, rendering of large desktops, hardware modifier keys, high-performance playback and audio, and the Korean IME, through public text-input operations and the key events they send. Real iPad keyboard and trackpad behavior, and a real Mac Screen Sharing session, still need checking on a device.
 
 ## Release build
 
@@ -26,11 +26,11 @@ xcodebuild build -project Yonder.xcodeproj -scheme Yonder \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-An unsigned device build is not an installable signed IPA or a TestFlight upload.
+An unsigned device build can't be installed and can't be uploaded to TestFlight.
 
 ## Standalone harnesses
 
-The harnesses under `Tests/` exercise the protocol, session recovery and storage layers outside Xcode. Run each one as its own `run.sh` or README describes.
+The harnesses under `Tests/` exercise the protocol, session recovery, media and storage code outside Xcode. Each one runs from its own `run.sh` or the command in its README.
 
 ## Debug logging
 
@@ -40,7 +40,7 @@ To test how the experimental high-performance mode copes with lost video, launch
 
 ## Simulator acceptance with saved credentials
 
-The unsigned simulator test command above suits the isolated test suite, but it doesn't show that the installed app can read its saved Keychain credentials. An unsigned simulator app once failed Keychain access with OSStatus `-34018`. Rebuilding with ad-hoc signing fixed that and let a saved connection connect.
+The unsigned test command above is fine for the isolated test suite, but it doesn't show that the installed app can read its saved Keychain credentials. An unsigned simulator app once failed Keychain access with OSStatus `-34018`. Rebuilding with ad-hoc signing fixed that and let a saved connection connect.
 
 For a live check, build and install the signed simulator product:
 
@@ -54,4 +54,4 @@ xcrun simctl install <IPAD_SIMULATOR_UDID> \
 xcrun simctl launch <IPAD_SIMULATOR_UDID> com.shayonpal.yonder.dev
 ```
 
-Ad-hoc simulator signing does not produce a signed device distribution package.
+Ad-hoc signing for the simulator doesn't produce a build you can install on a device.

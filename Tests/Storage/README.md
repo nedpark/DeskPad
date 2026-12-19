@@ -1,31 +1,25 @@
-# Storage regression harness
+# Saved connections and passwords
 
-Run from any directory on macOS with the Xcode command-line tools installed:
+**Checks that saved connections and passwords survive migrations, failures and renames without touching your real Keychain.**
+
+Run from any folder on macOS with the Xcode command-line tools installed:
 
 ```sh
 Tests/Storage/run.sh
 ```
 
-The script compiles the actual `Yonder/Connections/ConnectionStore.swift` with Foundation,  
-Observation, and Security, treats compiler warnings as errors, and executes twenty-one  
-isolated scenarios. It uses temporary JSON files, private UserDefaults suites,  
-and an injected credential store; it never reads or changes real Keychain items.
+The script compiles the real `Yonder/Connections/ConnectionStore.swift` with Foundation, Observation and Security, treats compiler warnings as errors, and runs twenty-one isolated scenarios. It uses temporary JSON files, private UserDefaults suites and an injected credential store, so it never reads or changes real Keychain items.
 
-Coverage includes legacy JSON and AppStorage migration, no passwords in new JSON,  
-credential deletion, failed credential and metadata writes, retry after partial  
-migration/cleanup, merging into existing metadata without replacing newer  
-credentials, corruption protection, save/delete rollback, rollback error reporting,  
-port boundaries, finding passwords and server pins saved under the Keychain
-service names used before the rename (and moving them, surviving an interrupted
-move, never reviving a removed password, never replacing a saved pin), and the move of `deskpad-connections.json`, saved by builds before  
-the file was renamed, to `yonder-remote-connections.json`: on its own, together with  
-the older `connections.json`, when the old file can't be read, and when the move  
-fails and the next launch tries again.
+| Area | Scenarios |
+| --- | --- |
+| Older data | Migration from legacy JSON and AppStorage, merging into existing metadata without replacing newer credentials, importing from two sources at once |
+| Passwords | None written to the new JSON, deleted with their connection |
+| Failures | Failed credential and metadata writes, retry after a partial migration or cleanup, rollback of saves and deletes, reporting a rollback error |
+| Damaged files | Protection against a corrupt connections file |
+| Input | Port number boundaries |
+| Keychain rename | Finding passwords and server pins saved under the old Keychain service names and moving them, surviving an interrupted move, never bringing back a removed password, never replacing a saved pin |
+| File rename | Moving `deskpad-connections.json` to `yonder-remote-connections.json`: on its own, alongside the older `connections.json`, when the old file can't be read, and when the move fails and the next launch tries again |
 
-Legacy migration and simultaneous-source import were observed failing before their  
-implementations; other scenarios exercise failure behavior and existing validation.
+The legacy migration and two-source import tests were seen failing before those features were written. The other scenarios exercise failure handling and existing validation.
 
-This harness does not establish iOS Keychain entitlements, device accessibility  
-behavior, or SwiftUI error presentation. Build the iOS app and validate those on a  
-device separately. The upstream project has no test target; this harness requires  
-no Xcode project changes.
+This harness doesn't cover iOS Keychain entitlements, how the device handles Keychain accessibility, or how SwiftUI shows errors. Build the iOS app and check those on a device. It needs no Xcode project changes.
