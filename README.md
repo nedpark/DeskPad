@@ -6,13 +6,11 @@
 > - Features that are useful to everyone go back upstream as pull requests. Each one is built on a branch cut from `upstream/main`, so none of the fork's working files reach the original project.
 > - Upstream changes are merged into `main` here regularly.
 >
-> For the app itself, everything below is the upstream README, unchanged.
+> For the app itself, everything below is the upstream README, minus its link to a translated copy.
 
 # DeskPad
 
 DeskPad is a native SwiftUI VNC client for iPhone and iPad. Save server connections, view remote desktops, and interact with them using touch, a keyboard, or a pointer.
-
-[한국어](README_kr.md)
 
 <p align="left">
   <img src="AppIcon.png" alt="DeskPad app icon" width="120" />

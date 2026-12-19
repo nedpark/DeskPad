@@ -72,7 +72,7 @@ nonisolated final class RFBZRLEDecoder {
     enum DecodeError: LocalizedError {
         case invalid(String)
         var errorDescription: String? {
-            if case .invalid(let detail) = self { return "잘못된 ZRLE 화면 데이터: \(detail)" }
+            if case .invalid(let detail) = self { return "Invalid ZRLE screen data: \(detail)" }
             return nil
         }
     }
@@ -102,7 +102,7 @@ nonisolated final class RFBZRLEDecoder {
 
     private static func maximumInflatedLength(width: Int, height: Int, pixelFormat: RFBPixelFormat) throws -> Int {
         guard RFBFramebufferLimits.contains(width: width, height: height) else {
-            throw DecodeError.invalid("사각형 크기가 허용 범위를 벗어났습니다.")
+            throw DecodeError.invalid("Rectangle size is out of range.")
         }
         let tileCount = ((width + 63) / 64) * ((height + 63) / 64)
         return width * height * (pixelFormat.bytesPerCPixel + 1) + tileCount * (1 + 127 * pixelFormat.bytesPerCPixel)
@@ -112,12 +112,12 @@ nonisolated final class RFBZRLEDecoder {
                 deadline: ContinuousClock.Instant = .now + .seconds(20)) throws -> Data {
         let maximumCompressed = try Self.maximumCompressedLength(width: width, height: height, pixelFormat: pixelFormat)
         guard !compressed.isEmpty, compressed.count <= maximumCompressed else {
-            throw DecodeError.invalid("사각형 또는 압축 길이가 허용 범위를 벗어났습니다.")
+            throw DecodeError.invalid("Rectangle or compressed length is out of range.")
         }
         try checkDeadline(deadline)
         if !initialized {
             guard inflateInit_(stream, ZLIB_VERSION, Int32(MemoryLayout<z_stream>.size)) == Z_OK else {
-                throw DecodeError.invalid("압축 해제기를 초기화하지 못했습니다.")
+                throw DecodeError.invalid("Couldn't start the decompressor.")
             }
             initialized = true
         }
@@ -130,7 +130,7 @@ nonisolated final class RFBZRLEDecoder {
             let input = inputBytes.bindMemory(to: UInt8.self)
             var cursor = 0
             func byte() throws -> UInt8 {
-                guard cursor < input.count else { throw DecodeError.invalid("타일 데이터가 잘렸습니다.") }
+                guard cursor < input.count else { throw DecodeError.invalid("Tile data is truncated.") }
                 defer { cursor += 1 }
                 return input[cursor]
             }
@@ -156,7 +156,7 @@ nonisolated final class RFBZRLEDecoder {
                 var length = 1
                 while true {
                     let part = Int(try byte())
-                    guard part <= remaining - length else { throw DecodeError.invalid("런 길이가 타일 경계를 넘었습니다.") }
+                    guard part <= remaining - length else { throw DecodeError.invalid("Run length crosses the tile boundary.") }
                     length += part
                     if part != 255 { return length }
                 }
@@ -196,7 +196,7 @@ nonisolated final class RFBZRLEDecoder {
                                     let shift = 8 - bits - (column * bits % 8)
                                     if column * bits % 8 == 0 { packed = Int(try byte()) }
                                     let paletteIndex = (packed >> shift) & mask
-                                    guard paletteIndex < palette.count else { throw DecodeError.invalid("팔레트 인덱스가 범위를 넘었습니다.") }
+                                    guard paletteIndex < palette.count else { throw DecodeError.invalid("Palette index is out of range.") }
                                     write(palette[paletteIndex])
                                 }
                             }
@@ -211,17 +211,17 @@ nonisolated final class RFBZRLEDecoder {
                             while index < tilePixels {
                                 let encodedIndex = Int(try byte())
                                 let paletteIndex = encodedIndex & 127
-                                guard paletteIndex < palette.count else { throw DecodeError.invalid("팔레트 인덱스가 범위를 넘었습니다.") }
+                                guard paletteIndex < palette.count else { throw DecodeError.invalid("Palette index is out of range.") }
                                 let count = encodedIndex & 128 == 0 ? 1 : try runLength(remaining: tilePixels - index)
                                 write(palette[paletteIndex], count: count)
                             }
                         default:
-                            throw DecodeError.invalid("지원하지 않는 타일 형식 \(mode).")
+                            throw DecodeError.invalid("Unsupported tile type \(mode).")
                         }
                     }
                 }
             }
-            guard cursor == input.count else { throw DecodeError.invalid("사각형 뒤에 불필요한 데이터가 있습니다.") }
+            guard cursor == input.count else { throw DecodeError.invalid("Unexpected data after the rectangle.") }
         }
         try checkDeadline(deadline)
         return output
@@ -229,7 +229,7 @@ nonisolated final class RFBZRLEDecoder {
 
     private func checkDeadline(_ deadline: ContinuousClock.Instant) throws {
         try Task.checkCancellation()
-        guard .now < deadline else { throw DecodeError.invalid("압축 해제 시간이 초과되었습니다.") }
+        guard .now < deadline else { throw DecodeError.invalid("Decompression timed out.") }
     }
 
     private func inflateRectangle(_ compressed: Data, limit: Int, deadline: ContinuousClock.Instant) throws -> Data {
@@ -249,16 +249,16 @@ nonisolated final class RFBZRLEDecoder {
                     return inflate(stream, Z_SYNC_FLUSH)
                 }
                 let produced = chunk.count - Int(stream.pointee.avail_out)
-                guard produced <= limit - result.count else { throw DecodeError.invalid("압축 해제 크기가 허용 범위를 넘었습니다.") }
+                guard produced <= limit - result.count else { throw DecodeError.invalid("Decompressed size is out of range.") }
                 chunk.withUnsafeBufferPointer { result.append($0.baseAddress!, count: produced) }
                 // ZRLE is a persistent, sync-flushed stream, not a sequence of
                 // independent complete zlib files. Never silently reset it.
                 guard status == Z_OK || status == Z_BUF_ERROR else {
-                    throw DecodeError.invalid("압축 스트림 오류 \(status).")
+                    throw DecodeError.invalid("Compressed stream error \(status).")
                 }
                 if stream.pointee.avail_in == 0 && stream.pointee.avail_out > 0 { break }
                 guard produced > 0 || stream.pointee.avail_in < previousInput else {
-                    throw DecodeError.invalid("압축 스트림이 진행되지 않습니다.")
+                    throw DecodeError.invalid("Compressed stream stopped making progress.")
                 }
             }
         }

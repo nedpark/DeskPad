@@ -4,6 +4,7 @@ Changes in Shayon's fork of [nedpark/DeskPad](https://github.com/nedpark/DeskPad
 
 ## 2026-12-19
 
+- DeskPad's screens, menus, alerts and error messages are now in English. Upstream wrote them in Korean. The Korean README is gone, and upstream's QA notes in `docs/` are now in English. Hangul stays only as typed input in the Korean IME tests
 - Minimum iOS and iPadOS raised to 27.3, built with Xcode 27.3, and the README updated to match (fork only; upstream still targets 26.0)
 
 ## 2026-12-18

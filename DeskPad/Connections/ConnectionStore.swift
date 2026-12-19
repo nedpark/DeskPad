@@ -24,11 +24,11 @@ enum ConnectionValidationError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .emptyHost:
-            "호스트를 입력하세요."
+            "Enter a host."
         case .invalidHost:
-            "호스트에는 공백이나 경로를 포함할 수 없습니다."
+            "The host can't contain spaces or a path."
         case .invalidPort:
-            "포트는 1~65535 사이의 숫자여야 합니다."
+            "The port must be a number from 1 to 65535."
         }
     }
 }
@@ -44,8 +44,8 @@ enum ConnectionStorageError: LocalizedError {
     case rollbackFailed(Error, Error)
     var errorDescription: String? {
         switch self {
-        case .unreadableStore: "저장된 연결을 읽지 못해 변경할 수 없습니다. 원본 파일을 복구한 후 다시 실행하세요."
-        case let .rollbackFailed(write, rollback): "저장 실패: \(write.localizedDescription). 자격 증명 복원 실패: \(rollback.localizedDescription)"
+        case .unreadableStore: "Couldn't read saved connections, so they can't be changed. Restore the original file, then reopen DeskPad."
+        case let .rollbackFailed(write, rollback): "Save failed: \(write.localizedDescription). Restoring credentials also failed: \(rollback.localizedDescription)"
         }
     }
 }
@@ -75,7 +75,7 @@ final class ConnectionStore {
             try migrateLegacy(defaults: defaults)
         } catch {
             writable = false
-            loadError = "저장된 연결을 읽지 못했습니다: \(error.localizedDescription)"
+            loadError = "Couldn't read saved connections: \(error.localizedDescription)"
         }
     }
 
@@ -289,7 +289,7 @@ struct CredentialKeychain: CredentialStorage {
         NSError(
             domain: NSOSStatusErrorDomain,
             code: Int(status),
-            userInfo: [NSLocalizedDescriptionKey: "Keychain 오류 (\(status))"]
+            userInfo: [NSLocalizedDescriptionKey: "Keychain error (\(status))"]
         )
     }
 }

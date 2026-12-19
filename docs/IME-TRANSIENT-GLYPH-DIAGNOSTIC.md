@@ -1,7 +1,7 @@
 # Transient Korean glyph discrepancy: diagnosis pending
 
 The user reports that a physical keyboard attached to the iPad correctly types
-`때`, but the iPad view shows only `ㄷ` while composition is active. The vowel or
+the syllable `ttae` (U+B54C), but the iPad view shows only the `d` jamo (U+3137) while composition is active. The vowel or
 composed syllable becomes visible after commitment. The physical Mac displays
 the correct text during composition.
 
@@ -56,14 +56,14 @@ No merge, TestFlight release, or host configuration change is included.
 
 In the isolated local Input QA simulator, physical key presses with Korean
 input produced insertText/deleteBackward replacements, with no setMarkedText.
-Native UITextView and DeskPad both correctly entered 할때, 쌍자음, 때때,
-까께꼬, 됐, and 입력할때. Backspace exposed a distinct mismatch:
+Native UITextView and DeskPad both correctly entered six Korean test words,
+including double consonants and the syllable ttae (U+B54C). Backspace exposed a distinct mismatch:
 
 | Physical sequence | Native UITextView | DeskPad before | DeskPad after |
 | --- | --- | --- | --- |
-| Shift+e, o | 때 | 때 | 때 |
-| Backspace | ㄸ | empty | ㄸ |
-| o | 때 | ㅐ | 때 |
+| Shift+e, o | ttae (U+B54C) | ttae | ttae |
+| Backspace | tt jamo (U+3138) | empty | tt jamo |
+| o | ttae | ae jamo (U+3150) | ttae |
 
 Plain and Shift+Backspace now pass to UIKit even without marked text. UIKit can
 remove one composing jamo and emit its replacement; deleteBackward still sends
@@ -78,9 +78,9 @@ the cause of the original transient Mac-versus-iPad display discrepancy.
 
 Boundary testing then exposed retained UIKit Korean composition after direct
 Left-arrow and pointer-click events. With the Backspace correction alone,
-`때 → Left/click → Backspace → o` incorrectly decomposed/recomposed the old
+`ttae → Left/click → Backspace → o` incorrectly decomposed/recomposed the old
 syllable. Notifying the input delegate through unmarkText before non-Shift
 direct keys and new pointer-button presses clears that stale context. Physical
-simulator verification now shows a plain delete callback followed by `ㅐ`,
+simulator verification now shows a plain delete callback followed by the `ae` jamo (U+3150),
 matching native navigation behavior. A focus-away/back cycle also passed.
 Hover, held-button motion, wheel events, and button releases do not reset IME.

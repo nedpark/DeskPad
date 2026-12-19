@@ -9,7 +9,7 @@ struct ConnectionModeSettings: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker("연결 방식", selection: selection) {
+            Picker("Connection Mode", selection: selection) {
                 ForEach(DeskPadConnectionMode.allCases) { mode in
                     Text(mode.title).tag(mode)
                 }
@@ -17,7 +17,7 @@ struct ConnectionModeSettings: View {
             Text(selection.wrappedValue.detail)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Text("연결 중 변경하면 다시 연결합니다.")
+            Text("Changing this while connected reconnects.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
